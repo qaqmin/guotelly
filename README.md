@@ -79,3 +79,12 @@ cd guotelly
 Licensed under **GPL-3.0-only**. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full third-party attributions (`fyworld/hongguoTV`, `N3urda/hongguoTV`, `drpys`).
 
 > **⚠️ Disclaimer:** Unofficial third-party client for personal learning and technical research only. Not affiliated with Hongguo Short Drama or its operators.
+
+## Mobile Lite Edition (`:mobile` · `com.guotelly.mobile`)
+
+Built in the same monorepo sharing `:core` with the TV Edition (can be installed side-by-side):
+
+- **Ultra-lightweight (~2.50 MB APK)**: Native Android Views + Media3 with zero bloatware SDKs, eliminating the 1-2 GB storage footprint of official clients.
+- **Cloud Account Sync**: Supports **SMS / QR / session import** Hongguo login with bidirectional **Favorites & Watch History** sync (local records are preserved on logout).
+- **Storage Guard**: `0 B` video disk cache (pure in-memory CENC-MP4 streaming decryption) and a hard `24 MB` LRU cap on cover art cache with one-tap purge.
+- **Portrait Short-Drama Player**: Swipe up/down to switch episodes, episode drawer, `0.75x-2.0x` playback speed, and `480P/720P/1080P` quality cap.

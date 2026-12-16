@@ -1,5 +1,13 @@
 # Changelog
 
+## [v1.0.2] - 2026-12-16
+
+### Added
+- **GuoTelly Mobile Edition (`:mobile`, `com.guotelly.mobile`)**: Ultra-lightweight native Android phone client (**2.50 MB** release APK) sharing the pure-Kotlin `:core` engine with TV Edition in the same monorepo.
+- **Hongguo Cloud Account Login & Bidirectional Sync**: Supports SMS verification code login, QR code scan login, and session import; automatically merges cloud favorites and watch history with local records (logging out never wipes local data) and uploads new favorites & episode progress back to the Hongguo cloud.
+- **Storage Guard (Anti-Bloat)**: `0 B` video disk cache (pure in-memory CENC-MP4 streaming decryption), hard `24 MB` LRU cap for cover art disk cache with one-tap clear, and lightweight JSON library storage.
+- **Mobile Vertical Theater**: Full-screen portrait ExoPlayer (`Media3 1.8.0`), swipe up/down for next/previous episode, episode picker, speed selector (`0.75x-2.0x`), quality cap (`480P/720P/1080P`), and `onResume` live shelf refresh.
+
 All notable changes to **GuoTelly (果视)** are documented in this file.
 
 ## v1.0.1 (2026-12-17)

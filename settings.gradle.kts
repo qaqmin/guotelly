@@ -22,4 +22,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "GuoTelly"
-include(":core", ":app")
+include(":core", ":app", ":mobile")
