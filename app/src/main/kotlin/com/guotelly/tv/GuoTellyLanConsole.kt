@@ -275,7 +275,9 @@ button.sec{background:#334155;color:#f8fafc}
     <button class="sec" onclick="ctrl('prev')">上一集</button>
     <button onclick="ctrl('toggle_pause')">播放/暂停</button>
     <button class="sec" onclick="ctrl('next')">下一集</button>
-    <button class="sec" onclick="cycleDecoder()">切换解码</button>
+    <button class="sec" onclick="cycleSpeed()">倍速</button>
+    <button class="sec" onclick="cycleSleep()">定时</button>
+    <button class="sec" onclick="cycleDecoder()">解码</button>
   </div>
 </div>
 <div class="card">
@@ -286,14 +288,25 @@ button.sec{background:#334155;color:#f8fafc}
   <div id="results" style="margin-top:10px"></div>
 </div>
 <script>
-let curDecoder = 'auto';
+let curDecoder = 'auto', curSpeed = 1.0, curSleepIdx = 0;
+const speeds = [1.0, 1.25, 1.5, 2.0, 0.75];
+const sleeps = [0, 15, 30, 60];
 async function refresh(){
   try{
     const r = await fetch('/api/status'); const d = await r.json();
     curDecoder = d.decoderMode || 'auto';
-    const np = d.seriesTitle ? (d.seriesTitle + ' 第' + (d.episodeIndex + 1) + '集') : '待机中';
-    document.getElementById('status').textContent = np + ' · 解码: ' + d.decoderLabel + ' · ' + d.device;
+    curSpeed = d.speed || 1.0;
+    const np = d.seriesTitle ? (d.seriesTitle + ' 第' + (d.episodeIndex + 1) + '/' + (d.episodeTotal||'?') + '集') : '待机中';
+    document.getElementById('status').textContent = np + ' · ' + curSpeed + 'x · 定时:' + (d.sleepTimer||'关') + ' · 解码:' + d.decoderLabel;
   }catch(e){}
+}
+function cycleSpeed(){
+  const idx = speeds.findIndex(v => Math.abs(v - curSpeed) < 0.05);
+  ctrl('speed', {speed: speeds[(idx + 1) % speeds.length]});
+}
+function cycleSleep(){
+  curSleepIdx = (curSleepIdx + 1) % sleeps.length;
+  ctrl('sleep_timer', {minutes: sleeps[curSleepIdx]});
 }
 async function ctrl(action, extra){
   await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action}, extra||{}))});

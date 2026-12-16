@@ -1,12 +1,81 @@
-# 果视 GuoTelly (`com.guotelly.tv`)
+<p align="center">
+  <b>English</b> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a>
+</p>
 
-`*Telly` 家族（BTelly / LiveTelly / DouTelly）的红果短剧 Android TV 原生客户端。
+# <p align="center">GuoTelly · 果视</p>
+<p align="center"><strong>Unofficial Hongguo Short Drama Android TV Client | Pure Kotlin · Zero JNI · ~3 MB | Allwinner CedarC Anti-Green-Screen Guard | Always-On :8991 LAN Phone Console | Media3 Streaming CENC-MP4 Decryption</strong></p>
+<p align="center">
+    <a href="https://github.com/qaqmin/guotelly/releases/latest">
+        <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
+    </a>
+    <a href="https://github.com/qaqmin/guotelly/blob/main/LICENSE">
+        <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-green.svg">
+    </a>
+    <img alt="API" src="https://img.shields.io/badge/API-24%2B-brightgreen">
+    <img alt="Zero JNI" src="https://img.shields.io/badge/ABI-Universal%20Zero--JNI-blue">
+    <a href="https://codeberg.org/min09577/guotelly">
+        <img alt="Codeberg Mirror" src="https://img.shields.io/badge/Mirror-Codeberg-2185D0">
+    </a>
+</p>
 
-## 核心特性
-- **纯 Kotlin 零 JNI 原生包**：全面兼容 32 位 (`armeabi-v7a`) 与 64 位 (`arm64-v8a`) 电视盒子及小米电视（最低 Android 7.0 / API 24）。
-- **当贝 / 全志 CedarC & 小米电视解码保护**：内置 `GuoTellyDecoderGuard`，自动探测全志 H616/H618 CedarC 硬解并优先使用 `c2.android.avc.decoder` 软解防多片 H.264 绿屏，支持播放菜单一键切换 `自动防绿屏 / 强制软解 / 优先硬解`。
-- **手机局域网控制台 (`:8991`)**：同一 Wi-Fi 下手机浏览器打开 `http://<电视IP>:8991` 即可搜剧推送到电视、远程控制播放/切集/切换解码器，并开放 `/api/status`、`/api/search`、`/api/play`、`/api/control` 接口。
-- **双轨源与热更新配置**：官网 SSR 优先 + App 接口回退，支持 Spade-A CENC-MP4 内存流式解密与远端配置热更新。
+---
 
-## 许可证
-本项目按 `GPL-3.0-only` 开源，完整归属说明见 [NOTICE.md](NOTICE.md)。
+> ### 👤 Maintainer's Corner
+> Part of the **`*Telly` living-room family** alongside **BTelly**, **LiveTelly**, and **DouTelly**.
+> Built for smooth, ad-free short-drama bingeing on real Chinese TV boxes and smart TVs, with full control over decoder workarounds and upstream protocol fixes.
+>
+> - 📺 **Target devices**: Dangbei DBBOX-A2 (Allwinner H618, 32-bit `armeabi-v7a`, Android 12) & Xiaomi TV / Android TV boxes (Android 7.0+)
+> - 🔄 **Mirrors**: Primary on [GitHub (`qaqmin/guotelly`)](https://github.com/qaqmin/guotelly) · Mirror on [Codeberg (`min09577/guotelly`)](https://codeberg.org/min09577/guotelly)
+
+---
+
+## ☕ Optional Sponsorship
+
+This project is maintained in spare time, powered purely by passion. If GuoTelly solves a problem for your living-room TV or saves you tinkering time, a **Star** is already a huge encouragement.
+
+<p align="center">
+    <img src="docs/images/sponsor_qr.png" alt="Sponsor QR (Binance · BEP-20)" width="320">
+</p>
+<p align="center"><i>Binance Wallet QR · USDT · BNB Smart Chain / BEP-20</i></p>
+
+---
+
+## ✨ Why GuoTelly
+
+| Feature | Description |
+|------|------|
+| ⚡ **Ultra-Light ~3.0 MB APK** | Pure Kotlin + Android Native View + Media3, zero JNI libraries — runs natively on both 32-bit `armeabi-v7a` boxes and 64-bit TVs |
+| 🛡️ **Allwinner CedarC Anti-Green-Screen** | Auto-detects `OMX.allwinner.video.decoder.avc` / `c2.allwinner` and prioritizes `c2.android.avc.decoder` software AVC in `AUTO` mode; switchable `AUTO / SOFT / HARD` anytime |
+| 📱 **Always-On `:8991` LAN Phone Console** | Open `http://<TV-IP>:8991` on your phone to search dramas, 1-tap push & auto-play any episode, control speed (`0.5x–2.5x`), sleep timer, and decoder mode |
+| 🔐 **Streaming CENC-MP4 Decryption** | Custom Media3 `DataSource` performs HTTP Range on-demand decryption in memory with zero full-episode disk writes |
+| 🔀 **Dual-Track Source & Hot Config** | Official SSR primary with App API fallback, runtime playback-shape memory, and hot-updatable endpoint config |
+| 🎬 **TV-First Binge UX** | Segmented episode picker, auto-next episode & next season, timeline danmaku, local resume history, and optional cloud account sync |
+| 📦 **Dedicated V1+V2 Signing & OTA** | Independent RSA-4096 keystore with SHA-256 + certificate verification and mainland-China mirror OTA updates |
+
+---
+
+## 📱 LAN Console API (`:8991`)
+
+| Endpoint | Method | Description |
+|------|------|------|
+| `/` | `GET` | Mobile-friendly dark web UI (search, 1-tap push to TV, playback/speed/sleep/decoder controls) |
+| `/api/status` · `/api/now_playing` | `GET` | Live JSON status (app version, device, CedarC flag, decoder mode, current drama/episode/position/duration, speed, sleep timer) |
+| `/api/search?q=<keyword>` | `GET` | Live drama search returning JSON results |
+| `/api/play` | `POST` | `{"bookId":"...", "title":"...", "episode":1}` — opens and auto-plays directly on TV |
+| `/api/control` | `POST` | `{"action":"toggle_pause\|next\|prev\|seek\|speed\|sleep_timer\|decoder_mode", ...}` |
+
+---
+
+## 🔨 Build from Source
+
+```bash
+git clone https://github.com/qaqmin/guotelly.git
+cd guotelly
+./gradlew :core:test :app:assembleRelease
+```
+
+## 📄 License & Attribution
+
+Licensed under **GPL-3.0-only**. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full third-party attributions (`fyworld/hongguoTV`, `N3urda/hongguoTV`, `drpys`).
+
+> **⚠️ Disclaimer:** Unofficial third-party client for personal learning and technical research only. Not affiliated with Hongguo Short Drama or its operators.

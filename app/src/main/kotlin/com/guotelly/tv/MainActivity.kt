@@ -67,6 +67,7 @@ class MainActivity: Activity() {
     private var homeGridFocus=false
     private var homeResetDone=false
     private var lanConsole: GuoTellyLanConsole?=null
+    private var pendingLanEpisode: Int?=null
     /** True while a tab switch was triggered by focus landing on another nav button. */
     private var navSwitchFocus=false
     /** Guards against overlapping infinite-scroll page fetches. */
@@ -1790,8 +1791,15 @@ class MainActivity: Activity() {
             val progress=library.progress(series.id)
             // fromStart：自动连播下一季从第 1 集开始，不沿用上一轮的续播进度
             val target=if(fromStart) ResumePlayback.target(result.episodes,null,0,false) else ResumePlayback.target(result.episodes,progress?.episodeId,progress?.position ?: 0,progress?.completed==true)
-            episodeIndex=target.index; group=episodeIndex/20
-            if(resume) playEpisode(target.index,target.position,autoplay=detailAutoplay) else showDetail(false)
+            val lanEp = pendingLanEpisode?.also { pendingLanEpisode = null }
+            if (lanEp != null && result.episodes.isNotEmpty()) {
+                episodeIndex = (lanEp - 1).coerceIn(0, result.episodes.lastIndex)
+                group = episodeIndex / 20
+                playEpisode(episodeIndex, 0L, autoplay = true)
+            } else {
+                episodeIndex = target.index; group = episodeIndex / 20
+                if (resume) playEpisode(target.index, target.position, autoplay = detailAutoplay) else showDetail(false)
+            }
             fetchRelatedSeries(result.series)
         }, { problem -> error(body,problem) { openDetail(series,resume,detailAutoplay,fromStart) } })
     }
@@ -2769,6 +2777,8 @@ class MainActivity: Activity() {
                         out.put("durationMs", (player?.duration ?: 0L).coerceAtLeast(0L))
                         out.put("quality", quality)
                         out.put("speed", library.playbackSpeed.toDouble())
+                        out.put("sleepTimer", sleepTimer.label())
+                        out.put("sleepActive", sleepTimer.active)
                     }
                     latch.countDown()
                 }
@@ -2777,7 +2787,8 @@ class MainActivity: Activity() {
             },
             onPlaySeries = { series, ep ->
                 main.post {
-                    openDetail(series, resume = false, autoplay = true, fromStart = (ep <= 1))
+                    pendingLanEpisode = ep.coerceAtLeast(1)
+                    openDetail(series, resume = true, autoplay = true, fromStart = (ep <= 1))
                 }
             },
             onControl = { action, req ->
@@ -2793,6 +2804,35 @@ class MainActivity: Activity() {
                     }
                     "next" -> { main.post { if (screen == "player") skipEpisode(1) }; true }
                     "prev" -> { main.post { if (screen == "player") skipEpisode(-1) }; true }
+                    "seek" -> {
+                        val deltaMs = req.optLong("deltaMs", 0L)
+                        main.post {
+                            if (screen == "player") {
+                                val target = (currentPosition() + deltaMs).coerceAtLeast(0L)
+                                seekTo(target)
+                            }
+                        }
+                        true
+                    }
+                    "speed" -> {
+                        val sp = req.optDouble("speed", 1.0).toFloat().coerceIn(0.5f, 2.5f)
+                        main.post {
+                            library.playbackSpeed = sp
+                            player?.setPlaybackSpeed(sp)
+                            if (screen == "player") updatePlaybackText()
+                            Toast.makeText(this, "倍速：${PlaybackSpeed.label(sp)}", Toast.LENGTH_SHORT).show()
+                        }
+                        true
+                    }
+                    "sleep_timer" -> {
+                        val mins = req.optInt("minutes", 0)
+                        main.post {
+                            if (mins <= 0) sleepTimer.cancel() else sleepTimer.afterMinutes(mins)
+                            if (screen == "player") updatePlaybackText()
+                            Toast.makeText(this, "定时停止：${sleepTimer.label()}", Toast.LENGTH_SHORT).show()
+                        }
+                        true
+                    }
                     "decoder_mode" -> {
                         val m = GuoTellyDecoderGuard.Mode.fromId(req.optString("mode", "auto"))
                         GuoTellyDecoderGuard.setMode(m)
