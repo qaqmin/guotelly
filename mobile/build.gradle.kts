@@ -27,7 +27,7 @@ android {
         applicationId = "com.guotelly.mobile"
         minSdk = 24
         targetSdk = 34
-        val name = System.getenv("GUOTELLY_VERSION_NAME") ?: "1.3.0"
+        val name = System.getenv("GUOTELLY_VERSION_NAME") ?: "1.4.0"
         fun leadingInt(part: String?) = part?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0
         val parts = name.split(".")
         versionCode = leadingInt(parts.getOrNull(0)) * 10000 + leadingInt(parts.getOrNull(1)) * 100 + leadingInt(parts.getOrNull(2))

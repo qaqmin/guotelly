@@ -41,7 +41,11 @@ class MobileImageLoader(context: Context, private val http: OkHttpClient) {
             val bmp = fetchBitmap(url) ?: return@execute
             mem.put(url, bmp)
             main.post {
-                if (target.tag == url) target.setImageBitmap(bmp)
+                if (target.tag == url) {
+                    target.setImageBitmap(bmp)
+                    target.alpha = 0f
+                    target.animate().alpha(1f).setDuration(220L).setInterpolator(android.view.animation.DecelerateInterpolator(1.8f)).start()
+                }
             }
         }
     }

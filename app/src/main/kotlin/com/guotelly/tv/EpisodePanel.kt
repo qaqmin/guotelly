@@ -130,6 +130,8 @@ class EpisodePanel(
         jump.nextFocusDownId = if (next.isFocusable) next.id else cells[minOf(4, cells.lastIndex)].id
         close.nextFocusLeftId = close.id; close.nextFocusRightId = jump.id; jump.nextFocusLeftId = close.id; jump.nextFocusRightId = jump.id
         dialog.setContentView(content)
+        content.alpha = 0f; content.translationX = dp(42).toFloat()
+        content.animate().alpha(1f).translationX(0f).setDuration(240L).setInterpolator(android.view.animation.DecelerateInterpolator(2.4f)).start()
         cells[(focused - group * 20).coerceIn(0, cells.lastIndex)].requestFocus()
     }
 }

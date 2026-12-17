@@ -222,7 +222,7 @@ class ArtworkLoader(context: Context) {
                     listeners.forEach { binding ->
                         val view = binding.view.get()
                         if (view != null && bindings[view] === binding && binding.key == job.key) {
-                            if (bitmap != null) { view.setImageBitmap(bitmap); binding.applied = job.key }
+                            if (bitmap != null) { view.setImageBitmap(bitmap); TvStyle.crossfade(view); binding.applied = job.key }
                             else binding.failed = job.key
                         }
                     }

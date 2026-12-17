@@ -103,7 +103,7 @@ class MobileMainActivity : Activity() {
                 text = label
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setOnClickListener { switchTab(idx) }
+                setOnClickListener { switchTab(idx) }; attachPressPhysics(this)
             }
             navButtons.add(tv)
             bar.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
@@ -112,10 +112,29 @@ class MobileMainActivity : Activity() {
         return wrap
     }
 
+    private fun attachPressPhysics(v: View) {
+        v.setOnTouchListener { view, ev ->
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> view.animate().scaleX(0.96f).scaleY(0.96f).setDuration(90L).start()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> view.animate().scaleX(1f).scaleY(1f).setDuration(210L).setInterpolator(android.view.animation.OvershootInterpolator(1.5f)).start()
+            }
+            false
+        }
+    }
+
     private fun switchTab(idx: Int) {
         activeTab = idx
+        contentHost.animate().cancel()
+        contentHost.alpha = 0f
+        contentHost.translationY = dp(8).toFloat()
+        contentHost.animate().alpha(1f).translationY(0f).setDuration(200L).setInterpolator(android.view.animation.DecelerateInterpolator(2.0f)).start()
         navButtons.forEachIndexed { i, tv ->
-            tv.setTextColor(if (i == idx) ACCENT else MUTED)
+            tv.setTextColor(if (i == idx) TEXT else MUTED)
+            tv.background = if (i == idx) GradientDrawable().apply {
+                setColor(0x2EFF6B4A)
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), ACCENT)
+            } else null
             tv.setTypeface(null, if (i == idx) Typeface.BOLD else Typeface.NORMAL)
         }
         contentHost.removeAllViews()

@@ -1335,7 +1335,7 @@ class MainActivity: Activity() {
             group.setPadding(dp(18),dp(18),dp(18),dp(18)); group.background=TvStyle.glassPanel(this,16); group.clipChildren=false; group.clipToPadding=false
             groups.addView(group,lp(0,-2).apply { weight=1f; if(i==0) rightMargin=dp(16) })
         }
-        parent.addView(groups)
+        parent.addView(groups); TvStyle.reveal(groups, 12f, 240L)
         fun heading(group: LinearLayout,title: String,subtitle: String) {
             group.addView(text(title,18f).apply { setTypeface(null,Typeface.BOLD) })
             group.addView(text(subtitle,12f,muted).apply { setPadding(0,dp(5),0,dp(15)) })
@@ -1883,7 +1883,7 @@ class MainActivity: Activity() {
             synopsisButton.text=if(synopsisExpanded) "收起简介" else "完整简介"
             synopsisButton.post { synopsisButton.requestRectangleOnScreen(android.graphics.Rect(0,0,synopsisButton.width,synopsisButton.height),false) }
         }
-        content.addView(hero, lp(-1, -2).apply { topMargin=dp(8); bottomMargin=dp(14) })
+        content.addView(hero, lp(-1, -2).apply { topMargin=dp(8); bottomMargin=dp(14) }); TvStyle.reveal(hero, 14f, 260L)
         val groupRow=row(); groupRow.setPadding(0,dp(3),0,dp(5))
         val maxGroup=data.episodes.lastIndex/20; group=group.coerceIn(0,maxGroup)
         val previous=addButton(groupRow,"‹ 上一组") { if(group>0) { group--; showDetail(true) } }.apply { isEnabled=group>0; isFocusable=group>0; alpha=if(group>0) 1f else .4f }
@@ -2287,11 +2287,26 @@ class MainActivity: Activity() {
     }
     private fun hidePlaybackOverlay() {
         main.removeCallbacks(hideHud)
-        panel=false; controls.visibility=View.GONE; controls.clearFocus(); hud.visibility=View.GONE
+        panel=false; controls.visibility=View.GONE; controls.clearFocus()
+        if(hud.visibility==View.VISIBLE) {
+            hud.animate().cancel()
+            hud.animate().alpha(0f).translationY(dp(12).toFloat()).setDuration(180L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(2.0f))
+                .withEndAction { hud.visibility=View.GONE; hud.alpha=1f; hud.translationY=0f }.start()
+        }
     }
     private fun showHud() {
         if(screen!="player") return
-        hud.visibility=View.VISIBLE; updatePlaybackText(); main.removeCallbacks(hideHud)
+        val wasHidden=hud.visibility!=View.VISIBLE
+        hud.animate().cancel(); hud.visibility=View.VISIBLE
+        if(wasHidden) {
+            hud.alpha=0f; hud.translationY=dp(16).toFloat()
+            hud.animate().alpha(1f).translationY(0f).setDuration(220L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(2.2f)).start()
+        } else {
+            hud.alpha=1f; hud.translationY=0f
+        }
+        updatePlaybackText(); main.removeCallbacks(hideHud)
         if(!panel && player?.isPlaying==true) main.postDelayed(hideHud,4500)
     }
     private fun updatePlaybackText() {

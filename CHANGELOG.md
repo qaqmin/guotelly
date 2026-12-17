@@ -1,5 +1,19 @@
 # Changelog
 
+## [v1.4.0] - 2026-12-17
+
+### Apple tvOS & iOS Motion Craft, Specular Dark Glass & Fluid Transitions
+- **Dual-Curve tvOS Spring Focus Physics (`TvStyle.kt`)**:
+  - Replaced linear focus snaps with tactile `235ms` `OvershootInterpolator(1.45f)` focus-in (`1.052x` scale + `-2dp` upward float + `16dp` elevation shadow) and `175ms` `DecelerateInterpolator(2.0f)` focus-out settle.
+  - Refined resting cards to whisper-thin translucent specular hairlines (`rgba(255,255,255,0.12)`) and `14dp` corners for an unboxed floating cinema look.
+- **Smooth Async Poster Crossfade (TV & Mobile)**:
+  - Upgraded `ArtworkLoader` and `MobileImageLoader` to crossfade newly arrived disk/network covers smoothly over `220–240ms` while keeping memory-cache hits instant.
+- **Fluid Player HUD, Slide-In Episode Drawer & Screen Reveals**:
+  - Upgraded TV Player HUD (`showHud` / `hidePlaybackOverlay`) to smooth slide + opacity transitions (`220ms` in / `180ms` out).
+  - Added Control-Center style right-to-left slide-in entrance (`240ms`) on `EpisodePanel` and calm `reveal()` fade-rise entrances on the Detail Hero Card and Settings panels.
+- **iOS Touch Spring Physics & Frosted Active Tab Pill (Mobile Lite)**:
+  - Added tactile `ACTION_DOWN` (`0.96x`) -> `ACTION_UP` (`OvershootInterpolator` rebound) press physics, `200ms` tab crossfade transitions, and a frosted Coral-Gold active pill indicator on Mobile Lite's bottom navigation bar.
+
 ## [v1.3.0] - 2026-12-17
 
 ### Flagship TV Detail Hero & Unified Mobile Obsidian Cinema Theme
