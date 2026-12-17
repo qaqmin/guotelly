@@ -1,5 +1,16 @@
 # Changelog
 
+## [v1.3.0] - 2026-12-17
+
+### Flagship TV Detail Hero & Unified Mobile Obsidian Cinema Theme
+- **TV Drama Detail Hero & Related Seasons Upgrade**:
+  - Rebuilt the TV Detail header (`showDetail`) as an obsidian-glass Hero Card (`18dp` rounded gradient card with hairline border) featuring an enlarged `144×204dp` full-bleed `CENTER_CROP` rounded poster (`12dp` corners + `10dp` elevation).
+  - Styled the primary playback CTA (`▶  立即观看` / `▶  继续第 N 集` / `▶  重新观看`) as a signature Coral-Gold (`#FF6B4A`) capsule button with white focus border and `1.045x` spring scale.
+  - Upgraded the Related Seasons row (`appendRelatedRow`) to `CENTER_CROP` rounded posters with `TvStyle.card` and `TvStyle.animateFocus`.
+- **Mobile Lite Unified Obsidian Cinema & Coral-Gold Theme**:
+  - Aligned `MobileMainActivity` with TV's Obsidian Cinema palette (`#090C12` canvas, `#141B26` cards, `#FF6B4A` coral-gold accent, `#242F42` hairline dividers).
+  - Added `10dp` rounded poster clipping (`clipToOutline = true`) across Mobile Lite drama cards and a hairline top divider on the bottom navigation bar.
+
 ## [v1.2.0] - 2026-12-17
 
 ### Cinema Craft, Visual Polish & Automated Dual-Platform QA

@@ -27,11 +27,12 @@ import java.util.concurrent.Executors
 
 class MobileMainActivity : Activity() {
     companion object {
-        const val BG = 0xFF0B0F17.toInt()
-        const val CARD = 0xFF151C2C.toInt()
-        const val BAR = 0xFF0F1624.toInt()
-        const val ACCENT = 0xFF38BDF8.toInt()
-        const val TEXT = 0xFFF8FAFC.toInt()
+        const val BG = 0xFF090C12.toInt()
+        const val CARD = 0xFF141B26.toInt()
+        const val BAR = 0xFF0D121C.toInt()
+        const val ACCENT = 0xFFFF6B4A.toInt()
+        const val OUTLINE = 0xFF242F42.toInt()
+        const val TEXT = 0xFFF5F7FA.toInt()
         const val MUTED = 0xFF94A3B8.toInt()
     }
 
@@ -89,10 +90,11 @@ class MobileMainActivity : Activity() {
     }
 
     private fun buildBottomBar(): View {
+        val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(BAR) }
+        wrap.addView(View(this).apply { setBackgroundColor(OUTLINE) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(BAR)
-            setPadding(0, dp(4), 0, dp(4))
+            setPadding(dp(8), dp(6), dp(8), dp(6))
         }
         val labels = listOf("首页", "书架", "搜索", "我的")
         navButtons.clear()
@@ -106,7 +108,8 @@ class MobileMainActivity : Activity() {
             navButtons.add(tv)
             bar.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
-        return bar
+        wrap.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        return wrap
     }
 
     private fun switchTab(idx: Int) {
@@ -243,6 +246,10 @@ class MobileMainActivity : Activity() {
                     }
                     val img = ImageView(this).apply {
                         scaleType = ImageView.ScaleType.CENTER_CROP
+                        outlineProvider = object : android.view.ViewOutlineProvider() {
+                            override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(10).toFloat()) }
+                        }
+                        clipToOutline = true
                         setBackgroundColor(0xFF1E293B.toInt())
                     }
                     card.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, posterH))
@@ -373,6 +380,10 @@ class MobileMainActivity : Activity() {
         }
         val img = ImageView(this).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
+                        outlineProvider = object : android.view.ViewOutlineProvider() {
+                            override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(10).toFloat()) }
+                        }
+                        clipToOutline = true
             setBackgroundColor(0xFF1E293B.toInt())
         }
         row.addView(img, LinearLayout.LayoutParams(dp(48), dp(64)))

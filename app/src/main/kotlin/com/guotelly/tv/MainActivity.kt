@@ -1731,7 +1731,7 @@ class MainActivity: Activity() {
                 val card=column().apply { setPadding(dp(6),dp(6),dp(6),dp(8)); focusStyle(this); contentDescription=series.title }
                 val artwork=FrameLayout(this)
                 card.addView(artwork,lp(-1,dp(150)))
-                val image=ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER; importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+                val image=ImageView(this).apply { scaleType=ImageView.ScaleType.CENTER_CROP; importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO; TvStyle.clipRounded(this,10f) }
                 artwork.addView(image,FrameLayout.LayoutParams(-1,-1)); loadCover(image,series.cover)
                 card.addView(text(series.title,13f).apply { gravity=Gravity.CENTER; maxLines=2; minLines=2; ellipsize=TextUtils.TruncateAt.END; setPadding(dp(2),dp(5),dp(2),0) })
                 card.addView(text(series.badge.ifBlank { "查看剧集" },11f,muted).apply { gravity=Gravity.CENTER; maxLines=1; ellipsize=TextUtils.TruncateAt.END; setPadding(dp(2),0,dp(2),0) })
@@ -1850,20 +1850,24 @@ class MainActivity: Activity() {
         invalidatePage(); releaseCatalogViews(); screen="detail"; val data=detail ?: return showCatalog()
         val body=base("剧集详情")
         val scroll=ScrollView(this).apply { isVerticalScrollBarEnabled=false }; val content=column(); scroll.addView(content); body.addView(scroll,lp(-1,0).apply { weight=1f })
-        val hero=row(); hero.gravity=Gravity.TOP; hero.setPadding(0,dp(12),0,dp(12))
-        val image=ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER }; hero.addView(image,lp(dp(123),dp(174)).apply { rightMargin=dp(24) }); loadCover(image,data.series.cover)
-        val info=column(); hero.addView(info,lp(0,-2).apply { weight=1f })
-        info.addView(text(data.series.title,26f).apply { setTypeface(null,Typeface.BOLD); maxLines=2; ellipsize=TextUtils.TruncateAt.END })
-        info.addView(text("${data.episodes.size} 集  ·  ${data.series.tags}",13f,muted).apply { maxLines=1; setPadding(0,dp(8),0,dp(8)) })
+        val hero=row().apply { gravity=Gravity.TOP; setPadding(dp(20),dp(18),dp(20),dp(18)); background=TvStyle.glassPanel(this@MainActivity,18); clipChildren=false; clipToPadding=false }
+        val image=ImageView(this).apply { scaleType=ImageView.ScaleType.CENTER_CROP; TvStyle.clipRounded(this,12f); elevation=dp(10).toFloat() }; hero.addView(image,lp(dp(144),dp(204)).apply { rightMargin=dp(24) }); loadCover(image,data.series.cover)
+        val info=column().apply { clipChildren=false; clipToPadding=false }; hero.addView(info,lp(0,-2).apply { weight=1f })
+        info.addView(text(data.series.title,27f).apply { setTypeface(null,Typeface.BOLD); maxLines=2; ellipsize=TextUtils.TruncateAt.END })
+        info.addView(text("${data.episodes.size} 集  ·  ${data.series.tags}",13f,accent).apply { maxLines=1; setPadding(0,dp(8),0,dp(8)) })
         val description=data.series.description.ifBlank { "选择剧集开始观看" }
-        val synopsis=text(description,15f,muted).apply { maxLines=if(synopsisExpanded) 20 else 2; ellipsize=TextUtils.TruncateAt.END }
+        val synopsis=text(description,15f,muted).apply { maxLines=if(synopsisExpanded) 20 else 3; ellipsize=TextUtils.TruncateAt.END }
         info.addView(synopsis)
-        val actions=row(); actions.setPadding(0,dp(12),0,0); info.addView(actions)
+        val actions=row().apply { setPadding(0,dp(16),0,0); clipChildren=false; clipToPadding=false }; info.addView(actions)
         val progress=library.progress(data.series.id)
         val resumeIndex=progress?.let { data.episodes.indexOf(it.episodeId).takeIf { n -> n>=0 } } ?: 0
         val resumePosition=progress?.takeIf { !it.completed && resumeIndex==it.episodeIndex }?.position ?: 0
         val watched=library.watched(data.series.id)
-        val play=addButton(actions,if(watched) "重新观看" else if(progress!=null && !progress.completed) "继续第 ${resumeIndex+1} 集" else "开始观看") { playEpisode(if(watched) 0 else if(progress?.completed==true) (resumeIndex+1).coerceAtMost(data.episodes.lastIndex) else resumeIndex,if(watched) 0 else resumePosition) }
+        val play=addButton(actions,if(watched) "▶  重新观看" else if(progress!=null && !progress.completed) "▶  继续第 ${resumeIndex+1} 集" else "▶  立即观看", true) { playEpisode(if(watched) 0 else if(progress?.completed==true) (resumeIndex+1).coerceAtMost(data.episodes.lastIndex) else resumeIndex,if(watched) 0 else resumePosition) }.apply {
+            setTypeface(null,Typeface.BOLD)
+            fun paintPlay(f: Boolean) { setTextColor(white); background=TvStyle.shape(this@MainActivity, accent, if(f) white else Color.TRANSPARENT, 22); TvStyle.animateFocus(this, f, 1.045f) }
+            paintPlay(false); setOnFocusChangeListener { _, f -> paintPlay(f) }
+        }
         lateinit var favorite: TextView
         favorite=addButton(actions,if(library.favorite(data.series.id)) "已收藏" else "收藏") {
             favoriteMonitor.stop()
@@ -1879,7 +1883,7 @@ class MainActivity: Activity() {
             synopsisButton.text=if(synopsisExpanded) "收起简介" else "完整简介"
             synopsisButton.post { synopsisButton.requestRectangleOnScreen(android.graphics.Rect(0,0,synopsisButton.width,synopsisButton.height),false) }
         }
-        content.addView(hero)
+        content.addView(hero, lp(-1, -2).apply { topMargin=dp(8); bottomMargin=dp(14) })
         val groupRow=row(); groupRow.setPadding(0,dp(3),0,dp(5))
         val maxGroup=data.episodes.lastIndex/20; group=group.coerceIn(0,maxGroup)
         val previous=addButton(groupRow,"‹ 上一组") { if(group>0) { group--; showDetail(true) } }.apply { isEnabled=group>0; isFocusable=group>0; alpha=if(group>0) 1f else .4f }
@@ -1969,7 +1973,7 @@ class MainActivity: Activity() {
             card.nextFocusLeftId=cards[(i-1).coerceAtLeast(0)].id
             card.nextFocusRightId=cards[(i+1).coerceAtMost(cards.lastIndex)].id
             card.setOnFocusChangeListener { _,focused ->
-                card.background=rounded(if(focused) TvStyle.raised else surface,if(focused) white else Color.TRANSPARENT)
+                card.background=TvStyle.card(this,focused); TvStyle.animateFocus(card,focused)
                 if(focused) horizontal.post {
                     val left=card.left-horizontal.scrollX; val right=card.right-horizontal.scrollX
                     if(left<0) horizontal.smoothScrollBy(left-dp(16),0)
