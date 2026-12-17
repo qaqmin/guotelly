@@ -227,7 +227,7 @@ class AppUpdater(private val activity: Activity, private val idle: () -> Boolean
                 permissionRequested = false
                 // No installer entry point at all: export the APK to the public Downloads
                 // collection so the user can install it with the TV's file manager.
-                updateStatus("电视未提供安装入口，安装包已放入下载目录\n请用系统文件管理器选择 hongguotv-${update.versionName}.apk 安装")
+                updateStatus("电视未提供安装入口，安装包已放入下载目录\n请用系统文件管理器选择 GuoTelly-TV-${update.versionName}.apk 安装")
                 worker.execute { runCatching { exportToDownloads(update) } }
             }
         }
@@ -243,7 +243,7 @@ class AppUpdater(private val activity: Activity, private val idle: () -> Boolean
     private fun exportToDownloads(update: AppUpdate) {
         if (Build.VERSION.SDK_INT < 29) return  // legacy public dir needs WRITE storage permission
         val values = android.content.ContentValues().apply {
-            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "hongguotv-${update.versionName}.apk")
+            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "GuoTelly-TV-${update.versionName}.apk")
             put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive")
         }
         val resolver = activity.contentResolver

@@ -1,5 +1,21 @@
 # Changelog
 
+## [v1.2.0] - 2026-12-17
+
+### Cinema Craft, Visual Polish & Automated Dual-Platform QA
+- **Ranking & Comic Card Deduplication + Top-20 Medals**:
+  - Fixed duplicate heat badge rendering (`7436万热度   7436万热度`) caught during live DBBOX-A2 UI inspection.
+  - Added floating **TOP 1 / TOP 2 / TOP 3** (Gold / Silver / Bronze) and `#4`–`#20` obsidian glass rank badges on Ranking poster cards.
+- **Full-Bleed Rounded Cinema Posters & Global Focus Zoom**:
+  - Added `TvStyle.clipRounded()` (`10dp` rounded corners) and switched both Home shelves and Catalog/Ranking/Search/Favorites/History poster grids from `FIT_CENTER` to `CENTER_CROP` so posters fill frames cleanly with zero pillarboxes.
+  - Enabled `TvStyle.animateFocus()` (`1.045x` spring focus zoom + `12dp` elevation shadow) across all grid cards and Settings rows.
+- **Floating Obsidian-Glass Episode Drawer & Cinema Player HUD**:
+  - Rebuilt `EpisodePanel` as a floating `18dp` rounded obsidian-glass side drawer with hairline border, coral-gold active indicator, glowing focus ring, and smooth focus scale.
+  - Upgraded Player HUD bottom overlay to a smoother 3-stop cinema vignette and unified Theme filter chips + Settings group cards to the obsidian-glass visual system.
+- **Top Bar Overflow Guard & OTA Auto-Updater Fix**:
+  - Capped `topAccountPill` width (`168dp` + ellipsis) so long account nicknames never crowd navigation tabs.
+  - Updated `AppUpdate.parse()` APK filename regex to accept `GuoTelly-TV-v*.apk` / `GuoTelly-Mobile-v*.apk` and renamed fallback download export to `GuoTelly-TV-<version>.apk`.
+
 ## [v1.1.0] - 2026-12-17
 
 ### Added & Improved (Real-Device Verified on Dangbei DBBOX-A2)

@@ -43,7 +43,7 @@ data class AppUpdate(val versionCode: Long, val versionName: String, val minSdk:
             require(update.versionName.matches(Regex("[0-9][0-9A-Za-z.+-]{0,63}")))
             require(update.tag.matches(Regex("(?:v|kotlin-v)[0-9][0-9A-Za-z.+-]{0,80}")))
             // v1.0.0+ ships android7 builds (minSdk 24); the 0.9.x channel used android8.
-            require(update.fileName.matches(Regex("(?:GuoTelly-v[0-9][0-9A-Za-z.+-]{0,80}|hongguotv-kotlin-[0-9][0-9A-Za-z.+-]{0,80}-android[78])\\.apk")))
+            require(update.fileName.matches(Regex("(?:GuoTelly(?:-TV|-Mobile)?-v[0-9][0-9A-Za-z.+-]{0,80}|hongguotv-kotlin-[0-9][0-9A-Za-z.+-]{0,80}-android[78])\\.apk")))
             require(update.size in 1..MAX_APK_BYTES && update.sha256.matches(Regex("[0-9a-f]{64}")))
             return update
         }

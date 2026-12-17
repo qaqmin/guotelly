@@ -627,6 +627,7 @@ class MainActivity: Activity() {
             setPadding(dp(12), dp(6), dp(12), dp(6))
             gravity = Gravity.CENTER_VERTICAL
             maxLines = 1
+            maxWidth = dp(168)
             ellipsize = TextUtils.TruncateAt.END
         }
         topAccountPill = accPill
@@ -653,7 +654,7 @@ class MainActivity: Activity() {
                 themeButtons[""]=addButton(strip,"全部",current.isBlank()) { switchTheme("") }
                     .apply {
                         isSelected=current.isBlank(); nextFocusUpId=nav[tab].id
-                        fun paint(focused: Boolean) { background=rounded(if(focused) TvStyle.raised else if(isSelected) Color.rgb(61,39,34) else surface,if(focused) white else Color.TRANSPARENT) }
+                        fun paint(focused: Boolean) { setTextColor(if(focused) bg else if(isSelected) white else muted); background=TvStyle.pill(this@MainActivity,isSelected,focused) }
                         paint(false)
                         setOnFocusChangeListener { _,focused ->
                             paint(focused)
@@ -671,7 +672,7 @@ class MainActivity: Activity() {
                     themeButtons[theme.slug]=addButton(strip,theme.label,current==theme.slug) { switchTheme(theme.slug) }
                         .apply {
                             isSelected=current==theme.slug; nextFocusUpId=nav[tab].id
-                            fun paint(focused: Boolean) { background=rounded(if(focused) TvStyle.raised else if(isSelected) Color.rgb(61,39,34) else surface,if(focused) white else Color.TRANSPARENT) }
+                            fun paint(focused: Boolean) { setTextColor(if(focused) bg else if(isSelected) white else muted); background=TvStyle.pill(this@MainActivity,isSelected,focused) }
                             paint(false)
                             setOnFocusChangeListener { _,focused ->
                                 paint(focused)
@@ -719,7 +720,7 @@ class MainActivity: Activity() {
                         // no OK press needed — same direct-switch feel as the top nav.
                         // The paint (white focus ring) from focusStyle must be re-applied
                         // here: setting a new focus listener replaces the old one.
-                        fun paint(focused: Boolean) { background=rounded(if(focused) TvStyle.raised else if(isSelected) Color.rgb(61,39,34) else surface,if(focused) white else Color.TRANSPARENT) }
+                        fun paint(focused: Boolean) { setTextColor(if(focused) bg else if(isSelected) white else muted); background=TvStyle.pill(this@MainActivity,isSelected,focused) }
                         paint(false)
                         setOnFocusChangeListener { _,focused ->
                             paint(focused)
@@ -1034,20 +1035,31 @@ class MainActivity: Activity() {
         // ranking.positions; no rank badge is drawn on the artwork.
         val position=if(tab==5 || tab==2) ranking?.positions?.get(item.id) else null
         val artwork=FrameLayout(this); card.addView(artwork,lp(-1,((width-dp(8))/TvStyle.POSTER_ASPECT).toInt()))
-        val image=ImageView(this).apply { scaleType=ImageView.ScaleType.FIT_CENTER; importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO }; artwork.addView(image,FrameLayout.LayoutParams(-1,-1)); loadCover(image,item.cover); cardImages[item.id]=image to item.cover
+        val image=ImageView(this).apply { scaleType=ImageView.ScaleType.CENTER_CROP; importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO; TvStyle.clipRounded(this, 10f) }; artwork.addView(image,FrameLayout.LayoutParams(-1,-1)); loadCover(image,item.cover); cardImages[item.id]=image to item.cover
+        val rank=position?.rank
+        if(tab==5 && rank!=null && rank in 1..20) {
+            val rankPill=text(if(rank<=3) "TOP $rank" else "#$rank",11f,if(rank<=2) bg else white).apply {
+                setTypeface(null,Typeface.BOLD); setPadding(dp(7),dp(2),dp(7),dp(2)); background=TvStyle.rankBadge(this@MainActivity,rank)
+            }
+            artwork.addView(rankPill,FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.START).apply { setMargins(dp(6),dp(6),0,0) })
+        }
         card.addView(text(item.title,14f).apply { maxLines=2; minLines=2; ellipsize=TextUtils.TruncateAt.END; setPadding(dp(3),dp(7),dp(3),0) },lp(-1,-2).apply { weight=1f })
         val progress=if(tab==7 || collection=="resume") library.progress(item.id) else null
-        // Unified card badge: episode count followed by heat when available
-        // (e.g. "全40集   100万热度" / "更新至80集   100万热度" / "第1集·00:10   100万热度").
+        // Unified card badge: deduplicate when item.badge already carries the heat string.
         val heat=if(tab==5 || tab==2) position?.heat else null
         val episodeText=if(tab==6) library.favoriteLabel(item.id) else if(progress!=null) if(library.watched(item.id)) "整剧已看完" else "第${progress.episodeIndex+1}集·${formatTime(progress.position)}" else item.badge
-        val badgeText=if(heat.isNullOrBlank()) episodeText else listOf(episodeText,heat).filter { it.isNotBlank() }.joinToString("   ")
+        val badgeText=when {
+            heat.isNullOrBlank() -> episodeText
+            episodeText.isBlank() -> heat
+            episodeText.contains(heat) -> episodeText
+            else -> "$episodeText  ·  $heat"
+        }
         val badge=text(badgeText,12f,if(tab==5 || tab==6) accent else muted).apply { maxLines=1; minLines=1; minHeight=dp(19); ellipsize=TextUtils.TruncateAt.END; setPadding(dp(3),0,0,0) }
         card.addView(badge,lp(-1,-2)); if(tab==6) favoriteBadges[item.id]=badge
         card.setOnClickListener { catalogFocus=item.id; openDetail(item,tab==7 || collection=="resume" || collection=="updates") }
         card.setOnLongClickListener { catalogFocus=item.id; quickActions(item,card); true }
         card.setOnKeyListener { _,key,event -> if(key==KeyEvent.KEYCODE_MENU) { if(event.action==KeyEvent.ACTION_UP) { catalogFocus=item.id; quickActions(item,card) }; true } else false }
-        card.setOnFocusChangeListener { _,focused -> card.background=TvStyle.card(this,focused)
+        card.setOnFocusChangeListener { _,focused -> card.background=TvStyle.card(this,focused); TvStyle.animateFocus(card,focused)
             if(focused) { catalogFocus=item.id; loadCover(image,item.cover); preview.show(item,selectionStatus(item));
                 // Prefetch trigger: fire one row early (when focus enters the second-to-last
                 // row), so the next page is usually in hand before focus reaches the bottom.
@@ -1320,7 +1332,7 @@ class MainActivity: Activity() {
         val groups=row().apply { gravity=Gravity.TOP }
         val playback=column(); val device=column()
         listOf(playback,device).forEachIndexed { i,group ->
-            group.setPadding(dp(16),dp(16),dp(16),dp(16)); group.background=rounded(surface)
+            group.setPadding(dp(18),dp(18),dp(18),dp(18)); group.background=TvStyle.glassPanel(this,16); group.clipChildren=false; group.clipToPadding=false
             groups.addView(group,lp(0,-2).apply { weight=1f; if(i==0) rightMargin=dp(16) })
         }
         parent.addView(groups)
@@ -1332,7 +1344,7 @@ class MainActivity: Activity() {
             val view=button(label,onClick=action).apply {
                 gravity=Gravity.CENTER_VERTICAL; setPadding(dp(13),dp(11),dp(13),dp(11))
                 background=rounded(bg)
-                setOnFocusChangeListener { _,focused -> background=rounded(if(focused) TvStyle.raised else bg,if(focused) accent else Color.TRANSPARENT) }
+                setOnFocusChangeListener { _,focused -> background=rounded(if(focused) TvStyle.raised else bg,if(focused) accent else TvStyle.outline); TvStyle.animateFocus(this,focused,1.02f) }
             }
             group.addView(view,lp(-1,-2).apply { bottomMargin=dp(8) })
             return view
@@ -2038,7 +2050,7 @@ class MainActivity: Activity() {
                 danmakuOverlay=DanmakuOverlay(this).apply { restyle(currentDanmakuParams()) }
                 root.addView(danmakuOverlay,FrameLayout.LayoutParams(-1,-1))
             }
-            hud=column().apply { setPadding(dp(widthDp()*.05f),dp(20),dp(widthDp()*.05f),(resources.displayMetrics.heightPixels*.05f).toInt()); background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(Color.TRANSPARENT,Color.argb(240,11,15,21))) }
+            hud=column().apply { setPadding(dp(widthDp()*.05f),dp(28),dp(widthDp()*.05f),(resources.displayMetrics.heightPixels*.05f).toInt()); background=GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(Color.TRANSPARENT,Color.argb(185,9,12,18),Color.argb(244,9,12,18))) }
             playbackTitle=text("",23f).apply { maxLines=1; ellipsize=TextUtils.TruncateAt.END; setTypeface(null,Typeface.BOLD) }; hud.addView(playbackTitle)
             playbackText=text("",15f,muted).apply { setPadding(0,dp(10),0,dp(9)) }; hud.addView(playbackText)
             progressBar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max=1000; progressTintList=android.content.res.ColorStateList.valueOf(accent); progressBackgroundTintList=android.content.res.ColorStateList.valueOf(surface) }; hud.addView(progressBar,lp(-1,dp(4)))

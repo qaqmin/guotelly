@@ -3,8 +3,10 @@ package com.guotelly.tv
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.view.ViewOutlineProvider
 
 /** BTelly-inspired living-room cinema visual system: obsidian canvas, glass cards, coral-gold focus ring. */
 object TvStyle {
@@ -25,6 +27,17 @@ object TvStyle {
         GradientDrawable.Orientation.TOP_BOTTOM,
         intArrayOf(backgroundTop, background, background)
     )
+
+    fun glassPanel(context: Context, radius: Int = 16): GradientDrawable {
+        val d = context.resources.displayMetrics.density
+        return GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.argb(246, 20, 27, 38), Color.argb(248, 12, 16, 24))
+        ).apply {
+            cornerRadius = radius * d
+            setStroke((1.2f * d).toInt(), outline)
+        }
+    }
 
     fun shape(context: Context, color: Int, border: Int = Color.TRANSPARENT, radius: Int = 12): GradientDrawable {
         val d = context.resources.displayMetrics.density
@@ -72,8 +85,33 @@ object TvStyle {
         }
     }
 
-    fun animateFocus(view: View, focused: Boolean) {
-        val target = if (focused) 1.045f else 1.0f
+    fun rankBadge(context: Context, rank: Int): GradientDrawable {
+        val d = context.resources.displayMetrics.density
+        val bg = when (rank) {
+            1 -> Color.rgb(234, 179, 8)   // Gold
+            2 -> Color.rgb(148, 163, 184) // Silver
+            3 -> Color.rgb(194, 120, 74)  // Bronze
+            else -> Color.argb(200, 15, 23, 42)
+        }
+        return GradientDrawable().apply {
+            setColor(bg)
+            cornerRadius = 8 * d
+            if (rank > 3) setStroke((1f * d).toInt(), outline)
+        }
+    }
+
+    fun clipRounded(view: View, radiusDp: Float = 10f) {
+        val radiusPx = radiusDp * view.resources.displayMetrics.density
+        view.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, outline: Outline) {
+                outline.setRoundRect(0, 0, v.width, v.height, radiusPx)
+            }
+        }
+        view.clipToOutline = true
+    }
+
+    fun animateFocus(view: View, focused: Boolean, scale: Float = 1.045f) {
+        val target = if (focused) scale else 1.0f
         view.animate().scaleX(target).scaleY(target).setDuration(120L).start()
         view.elevation = if (focused) 12f * view.resources.displayMetrics.density else 0f
     }
