@@ -202,4 +202,82 @@ object TvStyle {
         target.background = td
         td.startTransition(420)
     }
+
+    /** Hardware-accelerated obsidian glass skeleton card with subtle breathing shimmer wave. */
+    fun shimmerCard(context: Context, radiusDp: Int = 14, phaseOffsetMs: Long = 0L): View {
+        val d = context.resources.displayMetrics.density
+        val bg = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(22, 29, 42), Color.rgb(32, 42, 60), Color.rgb(19, 26, 38))
+        ).apply {
+            cornerRadius = radiusDp * d
+            setStroke((1f * d).toInt().coerceAtLeast(1), outline)
+        }
+        return View(context).apply {
+            background = bg
+            alpha = 0.55f
+            android.animation.ObjectAnimator.ofFloat(this, View.ALPHA, 0.42f, 0.92f, 0.42f).apply {
+                duration = 1350L
+                startDelay = phaseOffsetMs
+                repeatCount = android.animation.ValueAnimator.INFINITE
+                interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                start()
+            }
+        }
+    }
+
+    /** Multi-column poster skeleton grid matching TV Home / Rank / Search geometry. */
+    fun shimmerGrid(context: Context, cols: Int = 5, rows: Int = 2, cardHeightDp: Int = 236): View {
+        val d = context.resources.displayMetrics.density
+        val gap = (16 * d).toInt()
+        return android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            repeat(rows) { r ->
+                val row = android.widget.LinearLayout(context).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    setPadding(0, if (r == 0) (8 * d).toInt() else gap, 0, 0)
+                }
+                repeat(cols) { c ->
+                    val cell = shimmerCard(context, 14, ((r * cols + c) * 90L) % 600L)
+                    row.addView(cell, android.widget.LinearLayout.LayoutParams(0, (cardHeightDp * d).toInt(), 1f).apply {
+                        if (c < cols - 1) rightMargin = gap
+                    })
+                }
+                addView(row)
+            }
+        }
+    }
+
+    /** Sleek obsidian glass Hero Skeleton Card shown while Detail screen loads. */
+    fun detailHeroSkeleton(context: Context): View {
+        val d = context.resources.displayMetrics.density
+        return android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((28 * d).toInt(), (24 * d).toInt(), (28 * d).toInt(), (24 * d).toInt())
+            background = glassPanel(context, 18)
+            addView(shimmerCard(context, 12, 0L), android.widget.LinearLayout.LayoutParams((144 * d).toInt(), (204 * d).toInt()).apply {
+                rightMargin = (24 * d).toInt()
+            })
+            val col = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.VERTICAL }
+            col.addView(shimmerCard(context, 8, 120L), android.widget.LinearLayout.LayoutParams((320 * d).toInt(), (30 * d).toInt()))
+            col.addView(shimmerCard(context, 6, 220L), android.widget.LinearLayout.LayoutParams((210 * d).toInt(), (18 * d).toInt()).apply { topMargin = (14 * d).toInt() })
+            col.addView(shimmerCard(context, 6, 320L), android.widget.LinearLayout.LayoutParams((460 * d).toInt(), (16 * d).toInt()).apply { topMargin = (18 * d).toInt() })
+            col.addView(shimmerCard(context, 6, 380L), android.widget.LinearLayout.LayoutParams((380 * d).toInt(), (16 * d).toInt()).apply { topMargin = (10 * d).toInt() })
+            col.addView(shimmerCard(context, 12, 460L), android.widget.LinearLayout.LayoutParams((172 * d).toInt(), (44 * d).toInt()).apply { topMargin = (24 * d).toInt() })
+            addView(col, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        }
+    }
+
+    /** Formats a live episode-switch capsule label with a Coral-Gold glowing dot. */
+    fun episodeCapsuleText(epNum: Int, total: Int): CharSequence {
+        val raw = "●  第 $epNum 集  /  共 $total 集"
+        return android.text.SpannableString(raw).apply {
+            setSpan(
+                android.text.style.ForegroundColorSpan(accent),
+                0, 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
 }

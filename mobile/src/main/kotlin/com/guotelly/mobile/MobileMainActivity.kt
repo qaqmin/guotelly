@@ -31,7 +31,7 @@ class MobileMainActivity : Activity() {
         const val CARD = 0xFF141B26.toInt()
         const val BAR = 0xFF0D121C.toInt()
         const val ACCENT = 0xFFFF6B4A.toInt()
-        const val OUTLINE = 0xFF242F42.toInt()
+        const val OUTLINE = 0x1FFFFFFF
         const val TEXT = 0xFFF5F7FA.toInt()
         const val MUTED = 0xFF94A3B8.toInt()
     }
@@ -46,6 +46,7 @@ class MobileMainActivity : Activity() {
     private lateinit var contentHost: FrameLayout
     private val navButtons = ArrayList<TextView>()
     private var activeTab = 0 // 0=首页 1=书架 2=搜索 3=我的
+    private var heroPosterRef: ImageView? = null
     private var homeMode = 0 // 0=短剧推荐 1=漫剧 2=热播榜
     private var cachedHome: List<Series> = emptyList()
     private var qrPolling = false
@@ -66,6 +67,11 @@ class MobileMainActivity : Activity() {
         contentHost = FrameLayout(this)
         root.addView(contentHost, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(buildBottomBar(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)))
+        images.onBitmapApplied = { iv, bmp ->
+            if (activeTab == 0 && iv === heroPosterRef) {
+                applyAmbientGlow(contentHost, bmp)
+            }
+        }
         setContentView(root)
 
         switchTab(0)
@@ -154,6 +160,97 @@ class MobileMainActivity : Activity() {
     private fun cardBg(radiusDp: Int = 12): GradientDrawable = GradientDrawable().apply {
         cornerRadius = dp(radiusDp).toFloat()
         setColor(CARD)
+        setStroke(dp(1).coerceAtLeast(1), OUTLINE)
+    }
+
+    private fun extractAmbientColor(bitmap: android.graphics.Bitmap): Int {
+        if (bitmap.isRecycled || bitmap.width < 4 || bitmap.height < 4) return 0xFF121927.toInt()
+        var rSum = 0L; var gSum = 0L; var bSum = 0L; var count = 0L
+        val stepX = (bitmap.width / 12).coerceAtLeast(1)
+        val stepY = (bitmap.height / 12).coerceAtLeast(1)
+        var y = stepY / 2
+        while (y < bitmap.height) {
+            var x = stepX / 2
+            while (x < bitmap.width) {
+                val px = bitmap.getPixel(x, y)
+                val r = Color.red(px); val g = Color.green(px); val b = Color.blue(px)
+                val maxC = maxOf(r, g, b); val minC = minOf(r, g, b)
+                if (maxC in 36..240 && (maxC - minC) > 18) {
+                    rSum += r; gSum += g; bSum += b; count++
+                }
+                x += stepX
+            }
+            y += stepY
+        }
+        if (count == 0L) return 0xFF121927.toInt()
+        val hsv = FloatArray(3)
+        Color.RGBToHSV((rSum / count).toInt(), (gSum / count).toInt(), (bSum / count).toInt(), hsv)
+        hsv[1] = hsv[1].coerceIn(0.28f, 0.56f)
+        hsv[2] = hsv[2].coerceIn(0.18f, 0.27f)
+        return Color.HSVToColor(hsv)
+    }
+
+    private fun applyAmbientGlow(target: View, bitmap: android.graphics.Bitmap) {
+        val tint = extractAmbientColor(bitmap)
+        val next = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(tint, 0xFF0C1019.toInt(), BG)
+        )
+        val current = target.background ?: GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF121927.toInt(), BG, BG)
+        )
+        val td = android.graphics.drawable.TransitionDrawable(arrayOf(current, next)).apply {
+            isCrossFadeEnabled = true
+        }
+        target.background = td
+        td.startTransition(420)
+    }
+
+    private fun buildMobileShimmerGrid(cols: Int = 3, rows: Int = 3): View {
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        repeat(rows) { r ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                weightSum = cols.toFloat()
+            }
+            repeat(cols) { c ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = cardBg(10)
+                    setPadding(dp(4), dp(4), dp(4), dp(8))
+                    alpha = 0.55f
+                    android.animation.ObjectAnimator.ofFloat(this, View.ALPHA, 0.40f, 0.92f, 0.40f).apply {
+                        duration = 1350L
+                        startDelay = ((r * cols + c) * 90L) % 600L
+                        repeatCount = android.animation.ValueAnimator.INFINITE
+                        interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                        start()
+                    }
+                }
+                val poster = View(this).apply {
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(8).toFloat()
+                        setColor(0xFF1E293B.toInt())
+                    }
+                }
+                card.addView(poster, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(148)))
+                val line1 = View(this).apply {
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(4).toFloat()
+                        setColor(0xFF233046.toInt())
+                    }
+                }
+                card.addView(line1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(10)).apply {
+                    topMargin = dp(8); leftMargin = dp(2); rightMargin = dp(18)
+                })
+                row.addView(card, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    setMargins(dp(4), dp(4), dp(4), dp(6))
+                })
+            }
+            root.addView(row)
+        }
+        return root
     }
 
     private fun renderHome() {
@@ -184,6 +281,7 @@ class MobileMainActivity : Activity() {
                     if (homeMode != idx) {
                         homeMode = idx
                         cachedHome = emptyList()
+                        contentHost.removeAllViews()
                         renderHome()
                     }
                 }
@@ -207,13 +305,7 @@ class MobileMainActivity : Activity() {
             fillPosterGrid(gridContainer, cachedHome)
             return
         }
-        val loading = TextView(this).apply {
-            text = "正在加载短剧片单…"
-            setTextColor(MUTED)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(48), 0, 0)
-        }
-        gridContainer.addView(loading)
+        gridContainer.addView(buildMobileShimmerGrid(3, 3))
 
         val reqMode = homeMode
         io.execute {
@@ -233,6 +325,9 @@ class MobileMainActivity : Activity() {
                         gridContainer.addView(emptyHint("暂无内容，点击顶部标签重试"))
                     } else {
                         fillPosterGrid(gridContainer, list)
+                        gridContainer.alpha = 0f
+                        gridContainer.translationY = dp(8).toFloat()
+                        gridContainer.animate().alpha(1f).translationY(0f).setDuration(240L).setInterpolator(android.view.animation.DecelerateInterpolator(2.2f)).start()
                     }
                 }.onFailure { err ->
                     gridContainer.addView(emptyHint("加载失败：${err.message ?: "请检查网络"}"))
@@ -272,6 +367,7 @@ class MobileMainActivity : Activity() {
                         setBackgroundColor(0xFF1E293B.toInt())
                     }
                     card.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, posterH))
+                    if (items.firstOrNull() === s) heroPosterRef = img
                     images.load(s.cover, img)
 
                     val nameTv = TextView(this).apply {

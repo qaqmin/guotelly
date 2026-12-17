@@ -120,7 +120,7 @@ class MainActivity: Activity() {
     private fun showEpisodeCapsule(epNum: Int, total: Int) {
         val cap=epCapsule ?: return
         main.removeCallbacks(hideEpCapsule)
-        cap.text="●  第 $epNum 集  /  共 $total 集"
+        cap.text=TvStyle.episodeCapsuleText(epNum, total)
         cap.animate().cancel(); cap.visibility=View.VISIBLE
         cap.alpha=0f; cap.translationY=-dp(10).toFloat()
         cap.animate().alpha(1f).translationY(0f).setDuration(200L)
@@ -941,7 +941,7 @@ class MainActivity: Activity() {
         var restoringScroll=true
         val displayed=if(localCatalog()) catalog.take(page*pageSize) else if(tab==1 || tab==2 || tab==3 || tab==5) catalog else if(tab==0) catalog.filterNot { it.id in library.hidden() } else catalog.take(30)
         if(displayed.isEmpty()) {
-            message(list,if(loading) "正在加载推荐…" else when(tab) { 4 -> if(query.isBlank()) "输入关键词，用遥控器确认搜索" else "没有找到相关${library.contentType.label}，换个关键词试试"; 6 -> "在剧集详情中选择收藏，喜欢的剧就会出现在这里"; 7 -> "播放过的剧集会自动保存在这里"; 8 -> if(cloudAccount.signedIn) "手机端暂无预约，在手机红果 App 里预约的剧会出现在这里" else "登录红果账号后，这里会显示手机端的预约"; else -> "本页没有更多内容" })
+            if(loading) list.addView(TvStyle.shimmerGrid(this,5,2,236),lp(-1,-2)) else message(list,when(tab) { 4 -> if(query.isBlank()) "输入关键词，用遥控器确认搜索" else "没有找到相关${library.contentType.label}，换个关键词试试"; 6 -> "在剧集详情中选择收藏，喜欢的剧就会出现在这里"; 7 -> "播放过的剧集会自动保存在这里"; 8 -> if(cloudAccount.signedIn) "手机端暂无预约，在手机红果 App 里预约的剧会出现在这里" else "登录红果账号后，这里会显示手机端的预约"; else -> "本页没有更多内容" })
             if(tab==0 && page>1) addButton(list,"上一页") { page--; showCatalog(!localCatalog()) }
             if(tab==0 && hasMore) addButton(list,"下一页") { page++; showCatalog(!localCatalog()) }
             if(themeFocusSlug!=null) { val slug=themeFocusSlug; themeFocusSlug=null; themeButtons[slug]?.requestFocus() ?: nav[tab].requestFocus() }
@@ -1851,7 +1851,7 @@ class MainActivity: Activity() {
         }
         pendingDetail=series; detailAutoplay=autoplay
         invalidatePage(); releaseCatalogViews(); screen="detail"; directPlayback=resume; detail=null; synopsisExpanded=false; relatedSeasons=null
-        val body=base(series.title); message(body,"正在加载剧集…")
+        val body=base(series.title); body.addView(TvStyle.detailHeroSkeleton(this),lp(-1,-2).apply { topMargin=dp(12) }); TvStyle.reveal(body, 8f, 200L)
         work({ repository.detail(series.id,tabContentType()) }, { result ->
             detail=result; library.observeFavorite(series.id,result.episodes.size,System.currentTimeMillis(),acknowledge=true)
             val progress=library.progress(series.id)

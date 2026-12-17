@@ -25,6 +25,7 @@ class MobileImageLoader(context: Context, private val http: OkHttpClient) {
     private val mem = object : LruCache<String, Bitmap>(16 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
     }
+    var onBitmapApplied: ((ImageView, Bitmap) -> Unit)? = null
 
     fun load(url: String, target: ImageView) {
         target.tag = url
@@ -34,6 +35,7 @@ class MobileImageLoader(context: Context, private val http: OkHttpClient) {
         }
         mem.get(url)?.let {
             target.setImageBitmap(it)
+            onBitmapApplied?.invoke(target, it)
             return
         }
         target.setImageBitmap(null)
@@ -45,6 +47,7 @@ class MobileImageLoader(context: Context, private val http: OkHttpClient) {
                     target.setImageBitmap(bmp)
                     target.alpha = 0f
                     target.animate().alpha(1f).setDuration(220L).setInterpolator(android.view.animation.DecelerateInterpolator(1.8f)).start()
+                    onBitmapApplied?.invoke(target, bmp)
                 }
             }
         }

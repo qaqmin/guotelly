@@ -1,5 +1,19 @@
 # Changelog
 
+## [v1.6.0] - 2026-12-17
+
+### Synchronized TV & Mobile Lite Ecosystem Polish (iPadOS ↔ iOS Parity)
+- **Unified Shimmer Skeleton Loading (TV & Mobile)**:
+  - Replaced plain loading text on TV Home/Rank/Search and Mobile Home with obsidian-glass breathing shimmer skeleton grids, plus a sleek Hero Skeleton Card on TV Detail loading.
+- **Unified Dynamic Poster Ambient Glow (TV & Mobile)**:
+  - Added `onBitmapApplied` hook to `MobileImageLoader` and wired the same `420ms` `TransitionDrawable` poster ambient backdrop glow from TV `v1.5.0` onto Mobile Home's featured #1 poster.
+- **Mobile Player Obsidian-Coral Parity (`MobilePlayerActivity.kt`)**:
+  - Upgraded Mobile Player from flat black bars and legacy blue button to soft cinema gradient scrims, Coral-Gold (`#FF6B4A`) accents, specular hairline glass pills, floating top-right `● 第 X 集 / 共 Y 集` switch capsule (`1.8s` auto-fade), fluid `200ms` slide/fade HUD with `3.8s` auto-hide, double-tap spring center play/pause badge, frosted `2.0x` boost pill, and dark obsidian-glass episode grid picker.
+- **Specular Hairline Cards (`MobileMainActivity.kt`)**:
+  - Aligned Mobile card borders to whisper-thin specular white (`0x1FFFFFFF`), matching TV `TvStyle.outline`, and fixed mode pill switching to cleanly replace grid content.
+- **Dual-Module Release**:
+  - Both `:app` (TV) and `:mobile` (Mobile Lite) bumped in lockstep to `v1.6.0` (`versionCode=10600`).
+
 ## [v1.5.0] - 2026-12-17
 
 ### Dynamic Poster Ambient Glow, Episode Switch Capsule, Glass TV Search & Live One-Click OTA
