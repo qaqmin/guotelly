@@ -58,7 +58,7 @@ data class AppUpdate(val versionCode: Long, val versionName: String, val minSdk:
  * verification in UpdateFiles.receive still guards against tampering or partial downloads.
  *
  * Some mirrors reject plain non-browser user agents (verified: ghfast.top 403s a bare
- * "HongguoTV-Updater" UA), so every update request carries a browser UA.
+ * "GuoTelly-Updater" UA), so every update request carries a browser UA.
  *
  * Timeout policy: GitHub direct is "best effort, fail fast". Mainland networks rarely
  * refuse the connection outright - they let it hang until a timeout fires, which made
@@ -140,7 +140,7 @@ class AppUpdateRepository : java.io.Closeable {
         }.build()
     /** Browser UA: several mirrors 403 plain client UAs (ghfast.top verified). */
     private fun request(url: String) = Request.Builder().url(url)
-        .header("User-Agent", "Mozilla/5.0 (Linux; Android 7) HongguoTV-Updater")
+        .header("User-Agent", "Mozilla/5.0 (Linux; Android 7) GuoTelly-Updater")
         .header("Cache-Control", "no-cache").build()
     fun latest(): AppUpdate {
         // Try GitHub first, then mainland-friendly mirrors. First parseable response wins;

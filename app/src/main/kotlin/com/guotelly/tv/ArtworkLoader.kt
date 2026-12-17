@@ -72,6 +72,7 @@ class ArtworkLoader(context: Context) {
     private var order = 0L
     @Volatile private var closed = false
 
+    var onBitmapApplied: ((ImageView, Bitmap) -> Unit)? = null
     init { repeat(if (lowRam) 1 else 2) { workers.execute(::work) } }
 
     /** Size defaults to the laid-out content bounds, including the detail page's portrait artwork. */
@@ -110,7 +111,7 @@ class ArtworkLoader(context: Context) {
         val key = Key(binding.url, max(1, (width * scale).toInt()), max(1, (height * scale).toInt()))
         if (binding.key != key) { detachJob(binding); binding.key = key; binding.failed = null }
         if (binding.applied == key || binding.failed == key) return
-        cache.get(key)?.let { bitmap -> view.setImageBitmap(bitmap); binding.applied = key; return }
+        cache.get(key)?.let { bitmap -> view.setImageBitmap(bitmap); binding.applied = key; onBitmapApplied?.invoke(view, bitmap); return }
         var cancelled: Job? = null
         synchronized(signal) {
             jobs[key]?.let { job ->
@@ -222,7 +223,7 @@ class ArtworkLoader(context: Context) {
                     listeners.forEach { binding ->
                         val view = binding.view.get()
                         if (view != null && bindings[view] === binding && binding.key == job.key) {
-                            if (bitmap != null) { view.setImageBitmap(bitmap); TvStyle.crossfade(view); binding.applied = job.key }
+                            if (bitmap != null) { view.setImageBitmap(bitmap); TvStyle.crossfade(view); binding.applied = job.key; onBitmapApplied?.invoke(view, bitmap) }
                             else binding.failed = job.key
                         }
                     }

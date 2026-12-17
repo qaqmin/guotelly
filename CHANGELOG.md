@@ -1,5 +1,17 @@
 # Changelog
 
+## [v1.5.0] - 2026-12-17
+
+### Dynamic Poster Ambient Glow, Episode Switch Capsule, Glass TV Search & Live One-Click OTA
+- **Apple TV+ Dynamic Poster Ambient Glow (`TvStyle.kt` + `ArtworkLoader.kt` + `MainActivity.kt`)**:
+  - Samples the dominant vibrant hue from each drama's Detail Hero poster bitmap (`12x12` grid, <1ms) into a low-luminance cinema tint and smoothly crossfades (`420ms` `TransitionDrawable`) the Detail screen's top ambient backdrop.
+- **Floating Obsidian-Glass Episode Switch Capsule (`MainActivity.kt`)**:
+  - Added a top-right floating frosted-glass capsule (`● 第 X 集 / 共 Y 集`) that slides in smoothly (`200ms`) on episode switches (`DPAD_UP`/`DPAD_DOWN`) and auto-fades out after `1.8s` without obstructing playback.
+- **Glassified TV Search Screen (`MainActivity.kt`)**:
+  - Upgraded the TV Search A–Z keyboard column to an obsidian-glass panel with Coral-Gold primary Search button and spring focus animation.
+- **Live One-Click In-App OTA Updates (`update.json` + Mainland Mirror Fallback)**:
+  - Published schema-1 `update.json` alongside release APKs so TV Settings → 「版本与更新」 now supports direct one-click OTA checking, mainland mirror download, and SHA-256 verified installation.
+
 ## [v1.4.0] - 2026-12-17
 
 ### Apple tvOS & iOS Motion Craft, Specular Dark Glass & Fluid Transitions

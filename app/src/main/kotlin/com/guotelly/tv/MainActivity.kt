@@ -105,6 +105,28 @@ class MainActivity: Activity() {
     private var settingsScroll: ScrollView?=null
     private var settingsAccountButton: TextView?=null
     private var topAccountPill: TextView?=null
+    private var detailPosterView: ImageView?=null
+    private var epCapsule: TextView?=null
+    private val hideEpCapsule=Runnable {
+        epCapsule?.let { cap ->
+            if(cap.visibility==View.VISIBLE) {
+                cap.animate().cancel()
+                cap.animate().alpha(0f).translationY(-dp(8).toFloat()).setDuration(220L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator(2.0f))
+                    .withEndAction { cap.visibility=View.GONE; cap.alpha=1f; cap.translationY=0f }.start()
+            }
+        }
+    }
+    private fun showEpisodeCapsule(epNum: Int, total: Int) {
+        val cap=epCapsule ?: return
+        main.removeCallbacks(hideEpCapsule)
+        cap.text="●  第 $epNum 集  /  共 $total 集"
+        cap.animate().cancel(); cap.visibility=View.VISIBLE
+        cap.alpha=0f; cap.translationY=-dp(10).toFloat()
+        cap.animate().alpha(1f).translationY(0f).setDuration(200L)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(2.2f)).start()
+        main.postDelayed(hideEpCapsule, 1800L)
+    }
     private var catalogBody: LinearLayout?=null
     private var homePosition: HomeScreen.Position?=null
     /** goBack's home reset clears homePosition on purpose; releaseCatalogViews must not
@@ -315,6 +337,7 @@ class MainActivity: Activity() {
         initPlaybackConfig()
         window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         library=Library(this); artwork=ArtworkLoader(this); tvTools=TvTools(this); root=FrameLayout(this).apply { setBackgroundColor(bg) }; setContentView(root)
+        artwork.onBitmapApplied={ iv, bmp -> if(screen=="detail" && iv===detailPosterView) TvStyle.applyAmbientBackdrop(root, bmp) }
         // Decoder capability probe + learned runtime failures (upstream 2026-11-14 port).
         // TV boxes over-report AVC sizes; the log line makes a TV screenshot diagnostic.
         CodecCapabilities.init(this); CodecCapabilities.logDeviceCapabilities()
@@ -1441,7 +1464,7 @@ class MainActivity: Activity() {
         val keyGap=dp(6)
         val queryWidth=leftWidth-keyGap
         // Left column: query box, action rows, A-Z grid.
-        val left=column()
+        val left=column().apply { setPadding(dp(14),dp(14),dp(14),dp(14)); background=TvStyle.glassPanel(this@MainActivity,16); clipChildren=false; clipToPadding=false }
         // Editable query box: the system IME (soft/voice keyboard) can type into it directly,
         // while the on-screen A-Z grid writes through tvQuery as before.
         tvQueryView=EditText(this).apply {
@@ -1479,7 +1502,7 @@ class MainActivity: Activity() {
         }
         left.addView(tvQueryView,lp(queryWidth,dp(46)))
         val row1=row().apply { setPadding(0,dp(8),0,0) }
-        tvSearchButton=button("搜索",selected=true) { tvSubmit() }.apply { gravity=Gravity.CENTER }
+        tvSearchButton=button("搜索",selected=true) { tvSubmit() }.apply { gravity=Gravity.CENTER; setTypeface(null,Typeface.BOLD); fun paintS(f: Boolean) { setTextColor(white); background=TvStyle.shape(this@MainActivity,accent,if(f) white else Color.TRANSPARENT,10); TvStyle.animateFocus(this,f,1.03f) }; paintS(false); setOnFocusChangeListener { _,f -> paintS(f) } }
         tvClear=button("清空") { tvClearAll() }.apply { gravity=Gravity.CENTER }
         listOf(tvSearchButton!!,tvClear!!).forEach { row1.addView(it,lp(0,dp(44)).apply { weight=1f; rightMargin=dp(8) }) }
         left.addView(row1)
@@ -1851,7 +1874,7 @@ class MainActivity: Activity() {
         val body=base("剧集详情")
         val scroll=ScrollView(this).apply { isVerticalScrollBarEnabled=false }; val content=column(); scroll.addView(content); body.addView(scroll,lp(-1,0).apply { weight=1f })
         val hero=row().apply { gravity=Gravity.TOP; setPadding(dp(20),dp(18),dp(20),dp(18)); background=TvStyle.glassPanel(this@MainActivity,18); clipChildren=false; clipToPadding=false }
-        val image=ImageView(this).apply { scaleType=ImageView.ScaleType.CENTER_CROP; TvStyle.clipRounded(this,12f); elevation=dp(10).toFloat() }; hero.addView(image,lp(dp(144),dp(204)).apply { rightMargin=dp(24) }); loadCover(image,data.series.cover)
+        val image=ImageView(this).apply { scaleType=ImageView.ScaleType.CENTER_CROP; TvStyle.clipRounded(this,12f); elevation=dp(10).toFloat() }; detailPosterView=image; hero.addView(image,lp(dp(144),dp(204)).apply { rightMargin=dp(24) }); loadCover(image,data.series.cover)
         val info=column().apply { clipChildren=false; clipToPadding=false }; hero.addView(info,lp(0,-2).apply { weight=1f })
         info.addView(text(data.series.title,27f).apply { setTypeface(null,Typeface.BOLD); maxLines=2; ellipsize=TextUtils.TruncateAt.END })
         info.addView(text("${data.episodes.size} 集  ·  ${data.series.tags}",13f,accent).apply { maxLines=1; setPadding(0,dp(8),0,dp(8)) })
@@ -2061,8 +2084,13 @@ class MainActivity: Activity() {
             hud.addView(text("↑/↓ 上/下一集    ←/→ 快退/快进    确认 暂停    长按确认/菜单 选集与设置    返回 退出",13f,muted).apply { setPadding(0,dp(12),0,0) })
             controls=column().apply { setPadding(0,dp(12),0,0); visibility=View.GONE }; hud.addView(controls)
             root.addView(ScrollView(this).apply { isVerticalScrollBarEnabled=false; addView(hud) },FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM))
+            epCapsule=text("",14f,white).apply {
+                setTypeface(null,Typeface.BOLD); setPadding(dp(16),dp(8),dp(16),dp(8))
+                background=TvStyle.glassPanel(this@MainActivity, 20); visibility=View.GONE; elevation=dp(10).toFloat()
+            }
+            root.addView(epCapsule,FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.END).apply { setMargins(0,dp(24),dp(32),0) })
         }
-        playbackTitle.text="${data.series.title}  ·  第 ${episodeIndex+1} 集"
+        playbackTitle.text="${data.series.title}  ·  第 ${episodeIndex+1} 集"; showEpisodeCapsule(episodeIndex+1, data.episodes.size)
         playbackText.text="正在获取播放地址…"; progressBar.progress=0; progressBar.visibility=View.VISIBLE; hidePlaybackOverlay()
         controls.removeAllViews(); controls.visibility=View.GONE; transportPlay=null; sleepButton=null
         syncMediaSession()

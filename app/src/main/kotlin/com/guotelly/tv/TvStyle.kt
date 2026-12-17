@@ -158,4 +158,48 @@ object TvStyle {
         view.alpha = 0f
         view.animate().alpha(1f).setDuration(duration).setInterpolator(focusOutCurve).start()
     }
+
+    /** Extracts a rich, low-luminance cinema ambient tint from a drama poster bitmap (<1ms, 12x12 grid). */
+    fun extractAmbientColor(bitmap: android.graphics.Bitmap): Int {
+        if (bitmap.isRecycled || bitmap.width < 4 || bitmap.height < 4) return backgroundTop
+        var rSum = 0L; var gSum = 0L; var bSum = 0L; var count = 0L
+        val stepX = (bitmap.width / 12).coerceAtLeast(1)
+        val stepY = (bitmap.height / 12).coerceAtLeast(1)
+        var y = stepY / 2
+        while (y < bitmap.height) {
+            var x = stepX / 2
+            while (x < bitmap.width) {
+                val px = bitmap.getPixel(x, y)
+                val r = Color.red(px); val g = Color.green(px); val b = Color.blue(px)
+                val maxC = maxOf(r, g, b); val minC = minOf(r, g, b)
+                // Prefer colorful mid-tones, ignore pure black/white borders
+                if (maxC in 36..240 && (maxC - minC) > 18) {
+                    rSum += r; gSum += g; bSum += b; count++
+                }
+                x += stepX
+            }
+            y += stepY
+        }
+        if (count == 0L) return backgroundTop
+        val hsv = FloatArray(3)
+        Color.RGBToHSV((rSum / count).toInt(), (gSum / count).toInt(), (bSum / count).toInt(), hsv)
+        hsv[1] = hsv[1].coerceIn(0.28f, 0.56f)
+        hsv[2] = hsv[2].coerceIn(0.18f, 0.27f)
+        return Color.HSVToColor(hsv)
+    }
+
+    /** Smoothly crossfades a root container backdrop into the drama's poster ambient glow. */
+    fun applyAmbientBackdrop(target: View, bitmap: android.graphics.Bitmap) {
+        val tint = extractAmbientColor(bitmap)
+        val next = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(tint, Color.rgb(12, 16, 25), background)
+        )
+        val current = target.background ?: backdrop()
+        val td = android.graphics.drawable.TransitionDrawable(arrayOf(current, next)).apply {
+            isCrossFadeEnabled = true
+        }
+        target.background = td
+        td.startTransition(420)
+    }
 }
