@@ -187,39 +187,81 @@ class CloudAccountClient(private val http: OkHttpClient) {
     }
 
     fun history(credentials: AccountCredentials): List<CloudProgress> {
-        val data =
-            json(
-                credentials,
-                "/reading/bookapi/read_progress/list/v1/",
-                mapOf("book_types" to "2", "limit" to "50"),
-            )
-        val rows =
-            data.optJSONArray("video_data")
-                ?: data.optJSONObject("data")?.optJSONArray("video_data")
-                ?: throw IOException("云端历史数据格式已变化")
-        val progress = parseProgress(rows)
+        val allProgress = mutableListOf<CloudProgress>()
+        val seenIds = HashSet<String>()
+        var offset = 0
+        var cursor = ""
+        for (page in 0 until 4) {
+            val params = LinkedHashMap<String, String>()
+            params["book_types"] = "2"
+            params["limit"] = "50"
+            if (cursor.isNotEmpty()) params["cursor"] = cursor
+            else if (offset > 0) params["offset"] = offset.toString()
+
+            val data =
+                if (page == 0) json(credentials, "/reading/bookapi/read_progress/list/v1/", params)
+                else runCatching { json(credentials, "/reading/bookapi/read_progress/list/v1/", params) }.getOrNull() ?: break
+
+            val inner = data.optJSONObject("data")
+            val rows =
+                data.optJSONArray("video_data")
+                    ?: inner?.optJSONArray("video_data")
+                    ?: if (page == 0) throw IOException("云端历史数据格式已变化") else break
+
+            val batch = parseProgress(rows)
+            var added = 0
+            for (item in batch) {
+                if (seenIds.add(item.series.id)) {
+                    allProgress.add(item)
+                    added++
+                }
+            }
+            val hasMore = data.optBoolean("has_more", inner?.optBoolean("has_more", false) ?: false)
+            val nextCursor = data.str("next_cursor").ifEmpty { inner?.str("next_cursor").orEmpty() }
+            if (!hasMore || added == 0) break
+            if (nextCursor.isNotEmpty() && nextCursor != cursor) {
+                cursor = nextCursor
+            } else {
+                offset += rows.length().coerceAtLeast(1)
+            }
+        }
+        val progress = allProgress.sortedByDescending { it.updatedAt }
         if (progress.isEmpty()) return emptyList()
-        val details =
-            json(
-                    credentials,
-                    "/reading/bookapi/multi-detail/v1/",
-                    mapOf(
-                        "book_id" to progress.map { it.series.id }.joinToString(","),
-                        "book_type" to "2",
-                    ),
-                )
-                .optJSONArray("data") ?: throw IOException("云端剧集资料格式已变化")
-        val series =
-            details.objects().associate { row ->
-                row.str("book_id") to
-                    Series(
-                        row.str("book_id"),
+
+        val series = HashMap<String, Series>()
+        val chunks = progress.map { it.series.id }.chunked(20)
+        chunks.forEachIndexed { idx, ids ->
+            val resp =
+                if (idx == 0) {
+                    json(
+                        credentials,
+                        "/reading/bookapi/multi-detail/v1/",
+                        mapOf("book_id" to ids.joinToString(","), "book_type" to "2"),
+                    )
+                } else {
+                    runCatching {
+                        json(
+                            credentials,
+                            "/reading/bookapi/multi-detail/v1/",
+                            mapOf("book_id" to ids.joinToString(","), "book_type" to "2"),
+                        )
+                    }.getOrNull()
+                }
+            val details = resp?.optJSONArray("data")
+                ?: if (idx == 0) throw IOException("云端剧集资料格式已变化") else null
+            details?.objects()?.forEach { row ->
+                val bid = row.str("book_id")
+                if (bid.isNotEmpty()) {
+                    series[bid] = Series(
+                        bid,
                         row.str("book_name"),
                         coverUrl(row.str("thumb_url")),
                         row.str("abstract"),
                         episodeBadge(row),
                     )
+                }
             }
+        }
         return progress.map {
             it.copy(series = series[it.series.id] ?: it.series.copy(title = "剧集 ${it.series.id}"))
         }
@@ -511,9 +553,9 @@ class CloudAccountClient(private val http: OkHttpClient) {
                 .objects()
                 .mapNotNull { row ->
                     val id = row.str("series_id").ifEmpty { row.str("book_id") }
-                    val episode = row.str("vid")
-                    if (!id.matches(Regex("[0-9]{1,30}")) || !episode.matches(Regex("[0-9]{1,30}")))
-                        return@mapNotNull null
+                    val rawEp = row.str("vid").ifEmpty { row.str("item_id") }.ifEmpty { row.str("episode_id") }
+                    if (!id.matches(Regex("[0-9]{1,30}"))) return@mapNotNull null
+                    val episode = if (rawEp.matches(Regex("[0-9]{1,30}"))) rawEp else ""
                     val stamp =
                         row.optLong("last_watch_time").let {
                             if (it in 1..9999999999L) it * 1000 else it

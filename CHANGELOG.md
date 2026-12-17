@@ -1,5 +1,17 @@
 # Changelog
 
+## [v1.1.0] - 2026-12-17
+
+### Added & Improved (Real-Device Verified on Dangbei DBBOX-A2)
+- **Full Paginated Cloud History Sync**:
+  - Upgraded `CloudAccountClient.history()` to paginate up to 4 pages (200 items) via `cursor`/`offset`/`has_more`.
+  - Relaxed `parseProgress()` to accept `vid`, `item_id`, and `episode_id` and keep watched series even when `vid` is empty instead of silently dropping them.
+  - Batched `multi-detail/v1/` metadata requests into chunks of 20 IDs so large watch histories never fail or truncate; raised TV cloud history cap from 50 to 200.
+- **Instant Real-Time Login Status Refresh**:
+  - Added `updateAccountBadges()` wired into `cloudAccount.onHistoryChanged` so scanning QR / SMS login updates both the Settings account row (`红果账号 · 昵称`) and the top navigation bar live Account Pill (`● 昵称`) instantaneously without switching tabs, and refreshes Favorites / History tabs live.
+- **BTelly-Grade Living-Room Cinema Visual Polish**:
+  - Upgraded `TvStyle` to a deep obsidian cinema palette (`#090C12` with ambient `#131B2A` top gradient), glass-slate cards with subtle hairline borders, signature coral-gold (`#FF6B4A`) luminous focus rings, smooth `1.045x` spring focus scale + elevation shadow, capsule pill navigation tabs, `果视` brand header, and live top-right account status pill.
+
 ## [v1.0.4] - 2026-12-17
 
 ### Changed & Fixed (Real-Device Verified on Dangbei DBBOX-A2)

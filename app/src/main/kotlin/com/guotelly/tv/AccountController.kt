@@ -1046,7 +1046,7 @@ class AccountController(
                 if (rows != null) {
                     historyLoaded = true
                     history =
-                        rows.distinctBy { it.series.id }.sortedByDescending { it.updatedAt }.take(50)
+                        rows.distinctBy { it.series.id }.sortedByDescending { it.updatedAt }.take(200)
                     status = "已读取 ${history.size} 部云端观看记录"
                     // Two-way history sync: fold every cloud checkpoint into the local shelf.
                     // Newest timestamp wins; local-only entries (never in the cloud) survive.

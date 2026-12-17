@@ -83,7 +83,7 @@ class HomeScreen(
     private var restoring=false
     private var revision=0
     val refresh=label("正在更新热门…",13f).apply { id=View.generateViewId(); tag="home:refresh"; isFocusable=true; isFocusableInTouchMode=true; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(12),dp(8),dp(12),dp(8)); background=shape(false); setOnFocusChangeListener { _,f -> background=shape(f); if(f) { lastFocus=tag.toString(); deselected?.invoke() } } }
-    init { orientation=VERTICAL; scroll.addView(contents); addView(scroll,LayoutParams(-1,0,1f)) }
+    init { orientation=VERTICAL; contents.clipChildren=false; contents.clipToPadding=false; scroll.clipChildren=false; scroll.addView(contents); addView(scroll,LayoutParams(-1,0,1f)) }
 
     fun capturePosition(): Position {
         val key=findFocus()?.tag?.toString()?.takeIf { it in cards || it=="home:refresh" || it=="home:more" } ?: lastFocus
@@ -160,6 +160,7 @@ class HomeScreen(
                 }
                 view.setOnFocusChangeListener { _,focused ->
                     view.background=shape(focused)
+                    TvStyle.animateFocus(view,focused)
                     if(focused) {
                         lastFocus=key; remember(key); card.entry?.let { selected(it.series,it.label) }
                         if(!restoring) {

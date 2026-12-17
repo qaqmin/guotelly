@@ -103,6 +103,8 @@ class MainActivity: Activity() {
     private val pageSize=20
     private var catalogScroll: ScrollView?=null
     private var settingsScroll: ScrollView?=null
+    private var settingsAccountButton: TextView?=null
+    private var topAccountPill: TextView?=null
     private var catalogBody: LinearLayout?=null
     private var homePosition: HomeScreen.Position?=null
     /** goBack's home reset clears homePosition on purpose; releaseCatalogViews must not
@@ -325,7 +327,14 @@ class MainActivity: Activity() {
         }
         // Two-way sync: cloud-side changes (phone watch/favorite) must re-render the
         // local shelves; TV-side favorite toggles mirror to the account immediately.
-        cloudAccount.onHistoryChanged={ refreshLibraryCards("",false) }
+        cloudAccount.onHistoryChanged={
+            updateAccountBadges()
+            if (screen == "catalog" && (tab == 6 || tab == 7 || tab == 8)) {
+                showCatalog()
+            } else {
+                refreshLibraryCards("", false)
+            }
+        }
         updater=AppUpdater(this) { foreground && library.isLoaded && screen=="catalog" && !tvTools.showing && !cloudAccount.showing }
         updater.extraAction="手机控制台 :8991" to {
             val url = lanConsole?.url() ?: "http://127.0.0.1:8991"
@@ -591,14 +600,14 @@ class MainActivity: Activity() {
         if(foreground && library.isLoaded && !favoriteMonitor.running) main.post { if(foreground && screen=="catalog") favoriteMonitor.check() }
         val top=row().apply { setPadding(0,0,0,dp(8)) }
         val brand=row()
-        brand.addView(ImageView(this).apply { setImageResource(com.guotelly.tv.R.drawable.app_logo_transparent) },lp(dp(28),dp(28)).apply { rightMargin=dp(9) })
-        brand.addView(text("红果",22f).apply { typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL) })
-        top.addView(brand,lp(dp(120),dp(44)))
+        brand.addView(ImageView(this).apply { setImageResource(com.guotelly.tv.R.drawable.app_logo_transparent) },lp(dp(30),dp(30)).apply { rightMargin=dp(8) })
+        brand.addView(text("果视",23f,white).apply { typeface=Typeface.create("sans-serif-medium",Typeface.BOLD) })
+        top.addView(brand,lp(dp(108),dp(44)))
         listOf("首页","短剧","漫剧","AI剧","搜索","排行榜","收藏","最近观看","我的预约","设置").forEachIndexed { index,label ->
             val item=addButton(top,label,index==tab) { switchTab(index) }
             fun paint(focused: Boolean) {
-                item.setTextColor(if(focused) bg else if(index==tab) accent else muted)
-                item.background=rounded(if(focused) white else if(index==tab) Color.rgb(48,32,29) else Color.TRANSPARENT)
+                item.setTextColor(if(focused) bg else if(index==tab) white else muted)
+                item.background=TvStyle.pill(this,index==tab,focused)
                 item.setTypeface(null,if(focused || index==tab) Typeface.BOLD else Typeface.NORMAL)
             }
             paint(false); item.setOnFocusChangeListener { _,focused ->
@@ -613,8 +622,18 @@ class MainActivity: Activity() {
                 if(focused && index!=tab && !rebuildingGrid) { navSwitchFocus=true; switchTab(index); navSwitchFocus=false }
             }; nav+=item
         }
+        top.addView(View(this), lp(0, 1).apply { weight = 1f })
+        val accPill = text("", 12f, muted).apply {
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            gravity = Gravity.CENTER_VERTICAL
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        topAccountPill = accPill
+        top.addView(accPill, lp(-2, -2).apply { leftMargin = dp(8) })
+        updateAccountBadges()
         container.addView(top)
-        container.addView(View(this).apply { setBackgroundColor(TvStyle.outline) },lp(-1,dp(1)).apply { bottomMargin=dp(6) })
+        container.addView(View(this).apply { setBackgroundColor(TvStyle.outline) },lp(-1,dp(1)).apply { bottomMargin=dp(8) })
         if(tab==9) {
             // The settings scroll is tracked so the back key can snap it to the top.
             val scroll=ScrollView(this); settingsScroll=scroll; val body=column(); scroll.addView(body); container.addView(scroll,lp(-1,0).apply { weight=1f })
@@ -1210,6 +1229,22 @@ class MainActivity: Activity() {
             HomeScreen.Shelf("ai","热门发现 · AI剧",ai.take(10).map { HomeScreen.Entry(it,it.badge.ifBlank { "查看剧集" }) },
                 if(ai.size>10) { { switchTab(3) } } else null))
     }
+    private fun updateAccountBadges() {
+        val signed = cloudAccount.signedIn
+        val label = cloudAccount.accountLabel
+        settingsAccountButton?.text = "红果账号  ·  $label"
+        topAccountPill?.let { pill ->
+            pill.text = if (signed) "● $label" else "未登录"
+            pill.setTextColor(if (signed) TvStyle.online else TvStyle.muted)
+            pill.background = TvStyle.shape(
+                this,
+                if (signed) Color.argb(34, 52, 211, 153) else TvStyle.surface,
+                if (signed) Color.argb(110, 52, 211, 153) else TvStyle.outline,
+                16
+            )
+        }
+    }
+
     private fun refreshLibraryCards(changedId: String,removed: Boolean=false) {
         if(screen!="catalog") return
         val home=homeScreen
@@ -1324,6 +1359,7 @@ class MainActivity: Activity() {
         danmakuStyleButton=setting(playback,"弹幕样式  ·  ${danmakuStyleSummary()}") { showDanmakuStylePicker(danmakuStyleButton,false) }
         lateinit var account: TextView
         account=setting(device,"红果账号  ·  ${cloudAccount.accountLabel}") { cloudAccount.show() }
+        settingsAccountButton=account
         lateinit var backup: TextView
         backup=setting(device,"手机备份与恢复") {
             runCatching { LibraryBackup.encode(library.snapshot()) }.onSuccess { encoded ->
