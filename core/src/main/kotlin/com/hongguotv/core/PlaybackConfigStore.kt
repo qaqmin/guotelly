@@ -36,16 +36,16 @@ object PlaybackConfigStore {
     internal val SOURCES = listOf(
         // GitHub 加速中转：实时回源（无 CDN 缓存），配置更新立刻可见。放最前，
         // 因为「平台换了参数 → 我们希望几小时内生效」，jsDelivr 的分支缓存会拖到 12h。
-        "https://ghfast.top/https://raw.githubusercontent.com/fyworld/hongguoTV/main/configs/playback.json",
-        "https://gh-proxy.com/https://raw.githubusercontent.com/fyworld/hongguoTV/main/configs/playback.json",
-        "https://ghproxy.net/https://raw.githubusercontent.com/fyworld/hongguoTV/main/configs/playback.json",
+        "https://ghfast.top/https://raw.githubusercontent.com/qaqmin/guotelly/main/configs/playback.json",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/qaqmin/guotelly/main/configs/playback.json",
+        "https://ghproxy.net/https://raw.githubusercontent.com/qaqmin/guotelly/main/configs/playback.json",
         // jsDelivr：最稳定，但 `@main` 是分支引用（最长 12h 缓存），只作兜底
-        "https://gcore.jsdelivr.net/gh/fyworld/hongguoTV@main/configs/playback.json",
-        "https://fastly.jsdelivr.net/gh/fyworld/hongguoTV@main/configs/playback.json",
-        "https://testingcf.jsdelivr.net/gh/fyworld/hongguoTV@main/configs/playback.json",
-        "https://cdn.jsdelivr.net/gh/fyworld/hongguoTV@main/configs/playback.json",
+        "https://gcore.jsdelivr.net/gh/qaqmin/guotelly@main/configs/playback.json",
+        "https://fastly.jsdelivr.net/gh/qaqmin/guotelly@main/configs/playback.json",
+        "https://testingcf.jsdelivr.net/gh/qaqmin/guotelly@main/configs/playback.json",
+        "https://cdn.jsdelivr.net/gh/qaqmin/guotelly@main/configs/playback.json",
         // 直连 raw：海外/已代理网络最快，国内通常最后才用到
-        "https://raw.githubusercontent.com/fyworld/hongguoTV/main/configs/playback.json",
+        "https://raw.githubusercontent.com/qaqmin/guotelly/main/configs/playback.json",
     )
 
     /** 常规检查间隔（成功后）。 */

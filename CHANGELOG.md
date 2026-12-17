@@ -1,5 +1,16 @@
 # Changelog
 
+## [v1.0.4] - 2026-12-17
+
+### Changed & Fixed (Real-Device Verified on Dangbei DBBOX-A2)
+- **Short-Drama Style TV Remote Controls**:
+  - **D-pad Down (`↓`)** now switches directly to the **Next Episode**; **D-pad Up (`↑`)** switches directly to the **Previous Episode** (verified on DBBOX-A2: `epIdx 0 -> 1 -> 0`).
+  - **Menu key** or **Long-Press OK (`确认`)** opens the Episode Picker & Playback Settings panel; short-press **OK** pauses/resumes; **Left/Right (`←/→`)** seeks backward/forward.
+  - Updated on-screen player HUD hints to match the new controls.
+- **Complete Upstream Contact & Branding Cleanup**:
+  - Removed leftover upstream WeChat QR asset (`wechat_qr.png`, ~91 KB) and `showWechatDialog()` completely.
+  - Replaced Settings -> About & License dialog, update extra action, footer, `PlaybackConfigStore`, and `LibraryTransferServer` title with **GuoTelly (`果视`)** own identity (`qaqmin`, GitHub `qaqmin/guotelly`, Codeberg `min09577/guotelly`, and local LAN console URL) while retaining clean GPL-3.0-only open-source credits.
+
 ## [v1.0.3] - 2026-12-17
 
 ### Fixed & Improved (Real-Device Verified on Dangbei DBBOX-A2 / Allwinner H618)

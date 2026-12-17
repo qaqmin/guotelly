@@ -1340,10 +1340,8 @@ class MainActivity: Activity() {
             library.unhideAll(); hidden.text="恢复隐藏推荐  ·  0 部"; Toast.makeText(this,"热门推荐已恢复",Toast.LENGTH_SHORT).show()
         }
         lateinit var updates: TextView
-        updates=setting(device,"版本与更新  ·  ${BuildConfig.VERSION_NAME}") { showUpdateWithFeedback(updates) }
-        val license=setting(device,"开源许可") {
-            AlertDialog.Builder(this).setTitle("开源许可").setMessage("红果TV以 GPL-3.0 发布。\n派生自 N3urda/hongguoTV（GPL-3.0），接口链路参考 HongguoTV-Phone-TV-NoAds（Kotlin 重写），内容协议与加密处理移植自 drpys（22261ad）。\nAndroidX Media3 / OkHttp：Apache-2.0\nKotlin：Apache-2.0\nBouncy Castle：MIT\n完整源码和许可证见 GitHub：fyworld/hongguoTV。").setPositiveButton("关闭",null).show()
-        }
+        updates=setting(device,"版本与更新  ·  ${BuildConfig.VERSION_NAME}") { showUpdateWithAbout(updates) }
+        val license=setting(device,"关于果视与开源许可") { showAboutDialog() }
         val left=listOf(qualityButton,defaultSpeed,frame,autoNextButton,danmakuButton,danmakuStyleButton); val right=listOf(account,backup,hidden,updates,license)
         listOf(left,right).forEach { items -> items.forEachIndexed { index,view ->
             view.nextFocusUpId=items.getOrNull(index-1)?.id ?: nav[tab].id
@@ -1352,34 +1350,31 @@ class MainActivity: Activity() {
         left.forEachIndexed { i,v -> v.nextFocusLeftId=v.id; v.nextFocusRightId=right[i.coerceAtMost(right.lastIndex)].id }
         right.forEachIndexed { i,v -> v.nextFocusLeftId=left[i.coerceAtMost(left.lastIndex)].id; v.nextFocusRightId=v.id }
         nav.forEach { it.nextFocusDownId=qualityButton.id }
-        parent.addView(text("红果TV v${BuildConfig.VERSION_NAME} by Dong    ·    收藏与进度保存在本机",12f,muted).apply { setPadding(dp(2),dp(18),0,dp(10)) })
+        parent.addView(text("果视 GuoTelly v${BuildConfig.VERSION_NAME} by qaqmin    ·    github.com/qaqmin/guotelly",12f,muted).apply { setPadding(dp(2),dp(18),0,dp(10)) })
         nav[tab].requestFocus()
     }
 
-    /** Update dialog with the merged feedback entry (WeChat QR). */
-    private fun showUpdateWithFeedback(anchor: View?) {
-        updater.extraAction="交流反馈 · 加作者微信" to { showWechatDialog(anchor) }
+    /** Update dialog with project repository & about entry. */
+    private fun showUpdateWithAbout(anchor: View?) {
+        updater.extraAction="关于果视 · 项目仓库" to { showAboutDialog() }
         updater.show(anchor)
     }
 
-    /** WeChat contact QR: scan to add the author as friend, remark "红果TV". */
-    private fun showWechatDialog(anchor: View?) {
-        val dp=resources.displayMetrics.density
-        val body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER_HORIZONTAL; setPadding(dp(16),dp(12),dp(16),dp(8)) }
-        body.addView(ImageView(this).apply {
-            setImageResource(com.guotelly.tv.R.drawable.wechat_qr)
-            scaleType=ImageView.ScaleType.FIT_CENTER
-            importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            adjustViewBounds=true
-        },LinearLayout.LayoutParams(dp(230),dp(230)))
-        body.addView(text("扫码加作者微信",16f).apply { gravity=Gravity.CENTER; setTypeface(null,Typeface.BOLD); setPadding(0,dp(10),0,dp(2)) })
-        body.addView(text("添加时请备注：红果TV",14f,accent).apply { gravity=Gravity.CENTER; setPadding(0,0,0,dp(4)) })
-        body.addView(text("可反馈问题、提功能建议",13f,muted).apply { gravity=Gravity.CENTER })
-        AlertDialog.Builder(this).setTitle("交流反馈").setView(ScrollView(this).apply { addView(body) })
-            .setNegativeButton("关闭",null).create().apply {
-                setOnShowListener { getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus() }
-                show()
-            }
+    /** Clean GuoTelly About & GPL-3.0 license dialog with own GitHub & Codeberg repos. */
+    private fun showAboutDialog() {
+        val msg = buildString {
+            appendLine("果视 GuoTelly v${BuildConfig.VERSION_NAME} (TV 版)")
+            appendLine("作者：qaqmin")
+            appendLine()
+            appendLine("GitHub 仓库：https://github.com/qaqmin/guotelly")
+            appendLine("Codeberg 镜像：https://codeberg.org/min09577/guotelly")
+            appendLine("局域网手机控制台：${lanConsole?.url().orEmpty()}")
+            appendLine()
+            appendLine("开源许可：GPL-3.0-only")
+            append("致谢开源生态：fyworld/hongguoTV、N3urda/hongguoTV、drpys、AndroidX Media3、OkHttp、Kotlin、Bouncy Castle。")
+        }
+        AlertDialog.Builder(this).setTitle("关于果视 GuoTelly").setMessage(msg)
+            .setPositiveButton("关闭", null).show()
     }
     // ---------- TV letter keyboard search (phone-version TelevisionSearchDialog port) ----------
 
@@ -2011,7 +2006,7 @@ class MainActivity: Activity() {
             playbackTitle=text("",23f).apply { maxLines=1; ellipsize=TextUtils.TruncateAt.END; setTypeface(null,Typeface.BOLD) }; hud.addView(playbackTitle)
             playbackText=text("",15f,muted).apply { setPadding(0,dp(10),0,dp(9)) }; hud.addView(playbackText)
             progressBar=ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { max=1000; progressTintList=android.content.res.ColorStateList.valueOf(accent); progressBackgroundTintList=android.content.res.ColorStateList.valueOf(surface) }; hud.addView(progressBar,lp(-1,dp(4)))
-            hud.addView(text("确认 暂停/播放    左右 快退/快进    ↓ 选集    ↑ 更多    返回 收起 / 退出",13f,muted).apply { setPadding(0,dp(12),0,0) })
+            hud.addView(text("↑/↓ 上/下一集    ←/→ 快退/快进    确认 暂停    长按确认/菜单 选集与设置    返回 退出",13f,muted).apply { setPadding(0,dp(12),0,0) })
             controls=column().apply { setPadding(0,dp(12),0,0); visibility=View.GONE }; hud.addView(controls)
             root.addView(ScrollView(this).apply { isVerticalScrollBarEnabled=false; addView(hud) },FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM))
         }
@@ -2691,9 +2686,13 @@ class MainActivity: Activity() {
                     if(event.action==KeyEvent.ACTION_DOWN) when(key) {
                         KeyEvent.KEYCODE_DPAD_LEFT -> seek(-1,event.repeatCount)
                         KeyEvent.KEYCODE_DPAD_RIGHT -> seek(1,event.repeatCount)
-                        KeyEvent.KEYCODE_DPAD_CENTER,KeyEvent.KEYCODE_ENTER -> if(event.repeatCount==0) togglePlayback()
-                        KeyEvent.KEYCODE_DPAD_DOWN -> if(event.repeatCount==0) showEpisodePanel(hud)
-                        KeyEvent.KEYCODE_DPAD_UP,KeyEvent.KEYCODE_MENU -> if(event.repeatCount==0) showPanel()
+                        KeyEvent.KEYCODE_DPAD_CENTER,KeyEvent.KEYCODE_ENTER -> {
+                            if (event.repeatCount == 0) togglePlayback()
+                            else if (event.repeatCount == 4) showPanel()
+                        }
+                        KeyEvent.KEYCODE_DPAD_DOWN -> if(event.repeatCount==0) skipEpisode(1)
+                        KeyEvent.KEYCODE_DPAD_UP -> if(event.repeatCount==0) skipEpisode(-1)
+                        KeyEvent.KEYCODE_MENU -> if(event.repeatCount==0) showPanel()
                         else -> showHud()
                     }
                     return true
