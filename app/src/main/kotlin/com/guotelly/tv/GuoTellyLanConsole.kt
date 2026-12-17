@@ -35,8 +35,14 @@ class GuoTellyLanConsole(
         const val DEFAULT_PORT = 8991
         private const val TAG = "GuoTellyLan"
 
+        @Volatile private var cachedLanIp: String = ""
+        @Volatile private var cachedLanIpAt: Long = 0L
+
         fun lanIp(): String {
-            return runCatching {
+            val now = System.currentTimeMillis()
+            val prev = cachedLanIp
+            if (prev.isNotEmpty() && now - cachedLanIpAt < 60_000L) return prev
+            val found = runCatching {
                 val ifaces = NetworkInterface.getNetworkInterfaces() ?: return "127.0.0.1"
                 while (ifaces.hasMoreElements()) {
                     val iface = ifaces.nextElement()
@@ -51,6 +57,8 @@ class GuoTellyLanConsole(
                 }
                 "127.0.0.1"
             }.getOrDefault("127.0.0.1")
+            if (found != "127.0.0.1") { cachedLanIp = found; cachedLanIpAt = now }
+            return found
         }
     }
 
@@ -158,7 +166,7 @@ class GuoTellyLanConsole(
                         return
                     }
                     val result = runCatching {
-                        val list = repository.search(q).items
+                        val list = repository.searchEnhanced(q).items
                         val arr = JSONArray()
                         for (item in list.take(30)) {
                             arr.put(
@@ -181,7 +189,12 @@ class GuoTellyLanConsole(
                     val req = runCatching { JSONObject(bodyText) }.getOrNull()
                     val bookId = req?.optString("bookId", "")?.trim().orEmpty()
                     val title = req?.optString("title", "")?.trim().orEmpty()
-                    val episode = req?.optInt("episode", 1)?.coerceAtLeast(1) ?: 1
+                    val episode = when {
+                        req == null -> 1
+                        req.has("episode") -> req.optInt("episode", 1).coerceAtLeast(1)
+                        req.has("episodeIndex") -> (req.optInt("episodeIndex", 0) + 1).coerceAtLeast(1)
+                        else -> 1
+                    }
                     if (bookId.isEmpty()) {
                         sendJson(output, 400, JSONObject().put("ok", false).put("error", "missing bookId"))
                         return

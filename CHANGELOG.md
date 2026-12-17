@@ -1,5 +1,15 @@
 # Changelog
 
+## [v1.0.3] - 2026-12-17
+
+### Fixed & Improved (Real-Device Verified on Dangbei DBBOX-A2 / Allwinner H618)
+- **Enhanced Search on TV LAN Console & Mobile**: Upgraded `/api/search` and Mobile search from `search()` to `searchEnhanced()`, returning significantly richer search results (verified on DBBOX-A2: `1 -> 5` hits for `甜宠`).
+- **LAN Console `/api/play` & `/api/control` Parameter Compatibility**:
+  - `/api/play` now accepts both 1-based `episode` and 0-based `episodeIndex` for direct episode jumping.
+  - `/api/control` `seek` now supports both absolute `positionMs` and relative `deltaMs`.
+  - `/api/control` `speed` now supports both `speed` and `value` keys.
+- **Eliminated Repeated SELinux `sysfs_net` Audit Overhead**: Cached `GuoTellyLanConsole.lanIp()` for 60 seconds so polling `/api/status` and `/api/now_playing` no longer repeatedly enumerates network interfaces on Android 12 TV boxes.
+
 ## [v1.0.2] - 2026-12-16
 
 ### Added

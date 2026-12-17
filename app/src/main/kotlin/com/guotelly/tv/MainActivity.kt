@@ -2805,17 +2805,19 @@ class MainActivity: Activity() {
                     "next" -> { main.post { if (screen == "player") skipEpisode(1) }; true }
                     "prev" -> { main.post { if (screen == "player") skipEpisode(-1) }; true }
                     "seek" -> {
+                        val hasAbs = req.has("positionMs")
+                        val absMs = req.optLong("positionMs", 0L).coerceAtLeast(0L)
                         val deltaMs = req.optLong("deltaMs", 0L)
                         main.post {
                             if (screen == "player") {
-                                val target = (currentPosition() + deltaMs).coerceAtLeast(0L)
+                                val target = if (hasAbs) absMs else (currentPosition() + deltaMs).coerceAtLeast(0L)
                                 seekTo(target)
                             }
                         }
                         true
                     }
                     "speed" -> {
-                        val sp = req.optDouble("speed", 1.0).toFloat().coerceIn(0.5f, 2.5f)
+                        val sp = (if (req.has("speed")) req.optDouble("speed", 1.0) else req.optDouble("value", 1.0)).toFloat().coerceIn(0.5f, 2.5f)
                         main.post {
                             library.playbackSpeed = sp
                             player?.setPlaybackSpeed(sp)
