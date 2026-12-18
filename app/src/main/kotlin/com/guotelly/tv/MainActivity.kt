@@ -117,16 +117,17 @@ class MainActivity: Activity() {
             }
         }
     }
-    private fun showEpisodeCapsule(epNum: Int, total: Int) {
+    private fun showPlayerOsd(label: String, durationMs: Long = 1800L) {
         val cap=epCapsule ?: return
         main.removeCallbacks(hideEpCapsule)
-        cap.text=TvStyle.episodeCapsuleText(epNum, total)
+        cap.text=TvStyle.osdCapsuleText(label)
         cap.animate().cancel(); cap.visibility=View.VISIBLE
         cap.alpha=0f; cap.translationY=-dp(10).toFloat()
         cap.animate().alpha(1f).translationY(0f).setDuration(200L)
             .setInterpolator(android.view.animation.DecelerateInterpolator(2.2f)).start()
-        main.postDelayed(hideEpCapsule, 1800L)
+        main.postDelayed(hideEpCapsule, durationMs)
     }
+    private fun showEpisodeCapsule(epNum: Int, total: Int) = showPlayerOsd("第 $epNum 集  /  共 $total 集", 1800L)
     private var catalogBody: LinearLayout?=null
     private var homePosition: HomeScreen.Position?=null
     /** goBack's home reset clears homePosition on purpose; releaseCatalogViews must not
@@ -2463,12 +2464,12 @@ class MainActivity: Activity() {
                 root.addView(danmakuOverlay,root.indexOfChild(hud.parent as View).coerceAtLeast(1))
                 startDanmakuFetch()
             }
-            Toast.makeText(this,"弹幕已开启",Toast.LENGTH_SHORT).show()
+            showPlayerOsd("弹幕已开启")
         } else {
             stopDanmakuFetch()
             danmakuOverlay?.let { root.removeView(it) }
             danmakuOverlay=null
-            Toast.makeText(this,"弹幕已关闭",Toast.LENGTH_SHORT).show()
+            showPlayerOsd("弹幕已关闭")
         }
     }
     /** 后台持续拉取真实弹幕：跟随播放进度逐窗口推进直到片尾，网络失败重试不退出。
@@ -2916,7 +2917,7 @@ class MainActivity: Activity() {
                             library.playbackSpeed = sp
                             player?.setPlaybackSpeed(sp)
                             if (screen == "player") updatePlaybackText()
-                            Toast.makeText(this, "倍速：${PlaybackSpeed.label(sp)}", Toast.LENGTH_SHORT).show()
+                            showPlayerOsd("倍速  ${PlaybackSpeed.label(sp)}")
                         }
                         true
                     }
@@ -2925,7 +2926,7 @@ class MainActivity: Activity() {
                         main.post {
                             if (mins <= 0) sleepTimer.cancel() else sleepTimer.afterMinutes(mins)
                             if (screen == "player") updatePlaybackText()
-                            Toast.makeText(this, "定时停止：${sleepTimer.label()}", Toast.LENGTH_SHORT).show()
+                            showPlayerOsd("定时停止  ${sleepTimer.label()}")
                         }
                         true
                     }
@@ -2933,7 +2934,7 @@ class MainActivity: Activity() {
                         val m = GuoTellyDecoderGuard.Mode.fromId(req.optString("mode", "auto"))
                         GuoTellyDecoderGuard.setMode(m)
                         main.post {
-                            Toast.makeText(this, "解码策略：${GuoTellyDecoderGuard.modeLabel()}", Toast.LENGTH_SHORT).show()
+                            showPlayerOsd("解码策略  ${GuoTellyDecoderGuard.modeLabel()}")
                             if (screen == "player") {
                                 val pos = currentPosition()
                                 releasePlayer()
@@ -2962,7 +2963,7 @@ class MainActivity: Activity() {
             val chosen = modes.getOrNull(idx) ?: return@choose
             GuoTellyDecoderGuard.setMode(chosen)
             main.post {
-                Toast.makeText(this, "已切换：${GuoTellyDecoderGuard.modeLabel()}", Toast.LENGTH_SHORT).show()
+                showPlayerOsd("解码切换  ${GuoTellyDecoderGuard.modeLabel()}")
                 if (screen == "player") {
                     val pos = currentPosition()
                     releasePlayer()

@@ -254,6 +254,7 @@ class MobileMainActivity : Activity() {
     }
 
     private fun renderHome() {
+        contentHost.removeAllViews()
         val wrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         // Header + Mode Pills
         val top = LinearLayout(this).apply {
@@ -281,7 +282,6 @@ class MobileMainActivity : Activity() {
                     if (homeMode != idx) {
                         homeMode = idx
                         cachedHome = emptyList()
-                        contentHost.removeAllViews()
                         renderHome()
                     }
                 }
@@ -302,7 +302,7 @@ class MobileMainActivity : Activity() {
         contentHost.addView(wrap)
 
         if (cachedHome.isNotEmpty()) {
-            fillPosterGrid(gridContainer, cachedHome)
+            fillPosterGrid(gridContainer, cachedHome, showRank = homeMode == 2)
             return
         }
         gridContainer.addView(buildMobileShimmerGrid(3, 3))
@@ -324,7 +324,7 @@ class MobileMainActivity : Activity() {
                     if (list.isEmpty()) {
                         gridContainer.addView(emptyHint("暂无内容，点击顶部标签重试"))
                     } else {
-                        fillPosterGrid(gridContainer, list)
+                        fillPosterGrid(gridContainer, list, showRank = reqMode == 2)
                         gridContainer.alpha = 0f
                         gridContainer.translationY = dp(8).toFloat()
                         gridContainer.animate().alpha(1f).translationY(0f).setDuration(240L).setInterpolator(android.view.animation.DecelerateInterpolator(2.2f)).start()
@@ -336,7 +336,19 @@ class MobileMainActivity : Activity() {
         }
     }
 
-    private fun fillPosterGrid(container: LinearLayout, items: List<Series>) {
+    private fun rankBadgeBg(rank: Int): GradientDrawable = GradientDrawable().apply {
+        cornerRadius = dp(7).toFloat()
+        val bg = when (rank) {
+            1 -> Color.rgb(234, 179, 8)
+            2 -> Color.rgb(203, 213, 225)
+            3 -> Color.rgb(205, 127, 75)
+            else -> Color.argb(212, 12, 17, 28)
+        }
+        setColor(bg)
+        if (rank > 3) setStroke(dp(1).coerceAtLeast(1), OUTLINE)
+    }
+
+    private fun fillPosterGrid(container: LinearLayout, items: List<Series>, showRank: Boolean = false) {
         val cols = 3
         val screenW = resources.displayMetrics.widthPixels
         val cardW = (screenW - dp(20) - dp(16)) / cols
@@ -356,8 +368,10 @@ class MobileMainActivity : Activity() {
                         orientation = LinearLayout.VERTICAL
                         background = cardBg(10)
                         setPadding(dp(4), dp(4), dp(4), dp(6))
+                        attachPressPhysics(this)
                         setOnClickListener { openPlayer(s) }
                     }
+                    val posterWrap = FrameLayout(this)
                     val img = ImageView(this).apply {
                         scaleType = ImageView.ScaleType.CENTER_CROP
                         outlineProvider = object : android.view.ViewOutlineProvider() {
@@ -366,7 +380,23 @@ class MobileMainActivity : Activity() {
                         clipToOutline = true
                         setBackgroundColor(0xFF1E293B.toInt())
                     }
-                    card.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, posterH))
+                    posterWrap.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                    if (showRank) {
+                        val rank = idx + 1
+                        val medal = TextView(this).apply {
+                            text = if (rank <= 3) "TOP $rank" else "#$rank"
+                            textSize = 10f
+                            setTypeface(null, Typeface.BOLD)
+                            setTextColor(if (rank <= 3) 0xFF0B0F17.toInt() else TEXT)
+                            background = rankBadgeBg(rank)
+                            setPadding(dp(6), dp(2), dp(6), dp(2))
+                        }
+                        posterWrap.addView(medal, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                            gravity = Gravity.TOP or Gravity.START
+                            setMargins(dp(5), dp(5), 0, 0)
+                        })
+                    }
+                    card.addView(posterWrap, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, posterH))
                     if (items.firstOrNull() === s) heroPosterRef = img
                     images.load(s.cover, img)
 
@@ -407,6 +437,7 @@ class MobileMainActivity : Activity() {
     }
 
     private fun renderShelf() {
+        contentHost.removeAllViews()
         val scroll = ScrollView(this)
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -458,10 +489,12 @@ class MobileMainActivity : Activity() {
             col.addView(emptyHint("暂无观看记录"))
         } else {
             hist.take(30).forEach { h ->
+                val frac = if (h.durationMs > 0L) (h.positionMs.toFloat() / h.durationMs.toFloat()).coerceIn(0.04f, 1f) else 0f
                 col.addView(buildShelfRow(
                     title = h.series.title,
                     sub = "看到第 ${h.episodeIndex + 1} 集 · ${formatMs(h.positionMs)}" + if (h.fromCloud) " · 云端" else " · 本机",
-                    cover = h.series.cover
+                    cover = h.series.cover,
+                    progressFraction = frac
                 ) { openPlayer(h.series) })
             }
         }
@@ -485,12 +518,13 @@ class MobileMainActivity : Activity() {
         contentHost.addView(scroll)
     }
 
-    private fun buildShelfRow(title: String, sub: String, cover: String, onClick: () -> Unit): View {
+    private fun buildShelfRow(title: String, sub: String, cover: String, progressFraction: Float = 0f, onClick: () -> Unit): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = cardBg(10)
             setPadding(dp(8), dp(8), dp(12), dp(8))
+            attachPressPhysics(this)
             setOnClickListener { onClick() }
         }
         val img = ImageView(this).apply {
@@ -521,6 +555,22 @@ class MobileMainActivity : Activity() {
             setTextColor(MUTED)
             setPadding(0, dp(4), 0, 0)
         })
+        if (progressFraction > 0f) {
+            val track = FrameLayout(this).apply {
+                background = GradientDrawable().apply { cornerRadius = dp(2).toFloat(); setColor(0x33FFFFFF) }
+            }
+            val fill = View(this).apply {
+                background = GradientDrawable().apply { cornerRadius = dp(2).toFloat(); setColor(ACCENT) }
+            }
+            track.addView(fill, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT))
+            track.post {
+                val w = (track.width * progressFraction).toInt().coerceAtLeast(dp(6))
+                fill.layoutParams = FrameLayout.LayoutParams(w, ViewGroup.LayoutParams.MATCH_PARENT)
+            }
+            info.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)).apply {
+                topMargin = dp(8)
+            })
+        }
         row.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         lp.topMargin = dp(8)
@@ -529,6 +579,7 @@ class MobileMainActivity : Activity() {
     }
 
     private fun renderSearch() {
+        contentHost.removeAllViews()
         val wrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(10))
@@ -574,7 +625,7 @@ class MobileMainActivity : Activity() {
             if (kw.isEmpty()) return
             store.recordSearch(kw)
             resultBox.removeAllViews()
-            resultBox.addView(emptyHint("正在搜索「$kw」…"))
+            resultBox.addView(buildMobileShimmerGrid(3, 2))
             io.execute {
                 val res = runCatching { repository.search(kw).items }
                 main.post {
@@ -614,6 +665,7 @@ class MobileMainActivity : Activity() {
     }
 
     private fun renderMine() {
+        contentHost.removeAllViews()
         val scroll = ScrollView(this)
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -724,6 +776,12 @@ class MobileMainActivity : Activity() {
             })
         }
         prefCard.addView(qRow)
+        val otaRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(10), 0, 0)
+        }
+        otaRow.addView(actionBtn("检查新版本", false) { checkMobileUpdate() })
+        prefCard.addView(otaRow)
         val pLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         pLp.topMargin = dp(12)
         col.addView(prefCard, pLp)
@@ -741,7 +799,64 @@ class MobileMainActivity : Activity() {
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         lp.rightMargin = dp(8)
         layoutParams = lp
+        attachPressPhysics(this)
         setOnClickListener { onClick() }
+    }
+
+    private fun checkMobileUpdate() {
+        Toast.makeText(this, "正在检查果视手机版更新…", Toast.LENGTH_SHORT).show()
+        io.execute {
+            val base = "https://github.com/qaqmin/guotelly/releases/latest/download/update.json"
+            val candidates = listOf(
+                "https://ghfast.top/$base",
+                "https://gh.llkk.cc/$base",
+                "https://gh-proxy.com/$base",
+                base
+            )
+            var foundJson: org.json.JSONObject? = null
+            var usedPrefix = ""
+            for (u in candidates) {
+                val body = runCatching {
+                    val req = okhttp3.Request.Builder().url(u).header("User-Agent", "GuoTelly-Mobile-Updater").build()
+                    repository.http.newCall(req).execute().use { resp ->
+                        if (resp.isSuccessful) resp.body?.string() else null
+                    }
+                }.getOrNull()
+                if (!body.isNullOrBlank() && body.trimStart().startsWith("{")) {
+                    foundJson = runCatching { org.json.JSONObject(body) }.getOrNull()
+                    if (foundJson != null) {
+                        usedPrefix = u.substringBefore("https://github.com/")
+                        break
+                    }
+                }
+            }
+            main.post {
+                if (isFinishing) return@post
+                val obj = foundJson
+                if (obj == null) {
+                    Toast.makeText(this, "检查更新失败，请稍后重试", Toast.LENGTH_SHORT).show()
+                    return@post
+                }
+                val remoteCode = obj.optInt("versionCode", 0)
+                val remoteName = obj.optString("versionName", "")
+                val tag = obj.optString("tag", "v$remoteName")
+                val notes = obj.optString("notes", "已发布新版本")
+                if (remoteCode <= BuildConfig.VERSION_CODE) {
+                    Toast.makeText(this, "当前已是最新版本 v${BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
+                } else {
+                    val dlRaw = "https://github.com/qaqmin/guotelly/releases/download/$tag/GuoTelly-Mobile-$tag-release.apk"
+                    val dlUrl = if (usedPrefix.isNotBlank()) "$usedPrefix$dlRaw" else dlRaw
+                    AlertDialog.Builder(this)
+                        .setTitle("发现果视手机版 $tag")
+                        .setMessage(notes)
+                        .setPositiveButton("下载新版 APK") { _, _ ->
+                            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(dlUrl)))
+                        }
+                        .setNegativeButton("稍后再说", null)
+                        .show()
+                }
+            }
+        }
     }
 
     private fun showSmsLoginDialog() {

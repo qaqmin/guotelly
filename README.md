@@ -60,6 +60,12 @@ This project is maintained in spare time, powered purely by passion. If GuoTelly
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete history.
 
+### 🆕 v1.7.0 (2026-12-18) — Unified Floating Glass OSD, Swipe-to-Seek, Mobile Ranking Medals & OTA Checker
+- **Unified Floating Glass Player OSD (TV & Mobile)**: Routed playback speed, danmaku toggle, sleep timer, and decoder switches to the top-right frosted obsidian-glass capsule (`●`) instead of legacy system Toasts.
+- **Mobile Horizontal Swipe-to-Seek**: Drag horizontally on the portrait player for a live frosted seek preview capsule (`⏩ 01:24 / 02:10  (+15s)`) that commits smoothly on release.
+- **Mobile Ranking Medals & Continue-Watching Bars**: Added TV-matching gold/silver/bronze `TOP 1/2/3` corner badges to Mobile Hot Ranking, `3dp` Coral-Gold watch progress bars on Shelf history rows, spring press physics on all cards, and shimmer skeletons on Search.
+- **Mobile In-App Update Checker & View-Stack Fix**: Added one-tap「检查新版本」in「我的」with mainland mirror fallback, and fixed duplicate view stacking on Mobile re-renders.
+
 ### 🆕 v1.6.0 (2026-12-17) — Synchronized TV & Mobile Lite Ecosystem Polish
 - **Unified Shimmer Skeleton Loading**: Replaced plain loading text on TV Home/Rank/Search, TV Detail Hero, and Mobile Home with breathing obsidian-glass skeleton cards.
 - **Unified Dynamic Poster Ambient Glow**: Extended TV's `420ms` `TransitionDrawable` poster ambient backdrop glow to Mobile Home's featured `#1` poster.

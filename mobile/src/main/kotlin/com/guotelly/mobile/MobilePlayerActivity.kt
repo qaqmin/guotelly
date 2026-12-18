@@ -73,6 +73,12 @@ class MobilePlayerActivity : Activity() {
     private lateinit var boostBadge: TextView
     private lateinit var epCapsule: TextView
     private lateinit var centerPulse: TextView
+    private lateinit var seekPreview: TextView
+    private var hSeeking = false
+    private var hStartX = 0f
+    private var hStartY = 0f
+    private var hBasePosMs = 0L
+    private var hTargetPosMs = 0L
     private lateinit var favBtn: TextView
     private lateinit var speedBtn: TextView
     private lateinit var playPauseBtn: TextView
@@ -129,9 +135,9 @@ class MobilePlayerActivity : Activity() {
         }
     }
 
-    private fun showEpisodeCapsule(epNum: Int, total: Int) {
+    private fun showPlayerOsd(label: String, durationMs: Long = 1800L) {
         main.removeCallbacks(hideEpCapsuleRunnable)
-        val raw = "●  第 $epNum 集  /  共 $total 集"
+        val raw = "●  $label"
         epCapsule.text = SpannableString(raw).apply {
             setSpan(ForegroundColorSpan(ACCENT), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -141,8 +147,10 @@ class MobilePlayerActivity : Activity() {
         epCapsule.translationY = -dp(10).toFloat()
         epCapsule.animate().alpha(1f).translationY(0f).setDuration(200L)
             .setInterpolator(DecelerateInterpolator(2.2f)).start()
-        main.postDelayed(hideEpCapsuleRunnable, 1800L)
+        main.postDelayed(hideEpCapsuleRunnable, durationMs)
     }
+
+    private fun showEpisodeCapsule(epNum: Int, total: Int) = showPlayerOsd("第 $epNum 集  /  共 $total 集", 1800L)
 
     private fun pulseCenter(symbol: String) {
         centerPulse.animate().cancel()
@@ -252,12 +260,52 @@ class MobilePlayerActivity : Activity() {
             }
         })
         playerView.setOnTouchListener { _, ev ->
-            if ((ev.action == MotionEvent.ACTION_UP || ev.action == MotionEvent.ACTION_CANCEL) && longPressBoosting) {
-                longPressBoosting = false
-                player?.setPlaybackSpeed(store.playbackSpeed)
-                boostBadge.animate().cancel()
-                boostBadge.animate().alpha(0f).setDuration(160L)
-                    .withEndAction { boostBadge.visibility = View.GONE; boostBadge.alpha = 1f }.start()
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    hStartX = ev.x; hStartY = ev.y; hSeeking = false
+                    hBasePosMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!longPressBoosting) {
+                        val dx = ev.x - hStartX
+                        val dy = ev.y - hStartY
+                        val dur = player?.duration ?: 0L
+                        if (!hSeeking && dur > 0L && abs(dx) > dp(24) && abs(dx) > abs(dy) * 1.5f) {
+                            hSeeking = true
+                            seekPreview.animate().cancel()
+                            seekPreview.visibility = View.VISIBLE
+                            seekPreview.alpha = 1f
+                        }
+                        if (hSeeking && dur > 0L) {
+                            val screenW = resources.displayMetrics.widthPixels.coerceAtLeast(1)
+                            val deltaMs = ((dx / screenW) * 90_000f).toLong()
+                            hTargetPosMs = (hBasePosMs + deltaMs).coerceIn(0L, dur)
+                            val actualDeltaSec = (hTargetPosMs - hBasePosMs) / 1000L
+                            val sign = if (actualDeltaSec >= 0) "+" else ""
+                            val arrow = if (actualDeltaSec >= 0) "⏩" else "⏪"
+                            seekPreview.text = "$arrow  ${fmt(hTargetPosMs)} / ${fmt(dur)}  (${sign}${actualDeltaSec}s)"
+                            return@setOnTouchListener true
+                        }
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (hSeeking) {
+                        hSeeking = false
+                        if (ev.action == MotionEvent.ACTION_UP) {
+                            player?.seekTo(hTargetPosMs)
+                        }
+                        seekPreview.animate().alpha(0f).setDuration(180L)
+                            .withEndAction { seekPreview.visibility = View.GONE; seekPreview.alpha = 1f }.start()
+                        return@setOnTouchListener true
+                    }
+                    if (longPressBoosting) {
+                        longPressBoosting = false
+                        player?.setPlaybackSpeed(store.playbackSpeed)
+                        boostBadge.animate().cancel()
+                        boostBadge.animate().alpha(0f).setDuration(160L)
+                            .withEndAction { boostBadge.visibility = View.GONE; boostBadge.alpha = 1f }.start()
+                    }
+                }
             }
             gd.onTouchEvent(ev)
             true
@@ -311,6 +359,21 @@ class MobilePlayerActivity : Activity() {
             elevation = dp(12).toFloat()
         }
         root.addView(centerPulse, FrameLayout.LayoutParams(dp(72), dp(72)).apply { gravity = Gravity.CENTER })
+
+        // Horizontal swipe-to-seek frosted preview capsule
+        seekPreview = TextView(this).apply {
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(TEXT)
+            background = glassPill(18)
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+            elevation = dp(12).toFloat()
+            visibility = View.GONE
+        }
+        root.addView(seekPreview, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER
+            bottomMargin = dp(48)
+        })
 
         hudOverlay = RelativeLayout(this)
 
@@ -609,7 +672,7 @@ class MobilePlayerActivity : Activity() {
         store.playbackSpeed = next
         player?.setPlaybackSpeed(next)
         speedBtn.text = "${next}x"
-        Toast.makeText(this, "倍速：${next}x", Toast.LENGTH_SHORT).show()
+        showPlayerOsd("倍速  ${next}x")
     }
 
     private fun showEpisodePicker() {

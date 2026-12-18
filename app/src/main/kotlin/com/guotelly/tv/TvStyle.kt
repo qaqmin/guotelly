@@ -280,4 +280,16 @@ object TvStyle {
             )
         }
     }
+
+    /** Formats a live tvOS floating glass OSD label with a Coral-Gold glowing dot. */
+    fun osdCapsuleText(label: String): CharSequence {
+        val raw = "●  $label"
+        return android.text.SpannableString(raw).apply {
+            setSpan(
+                android.text.style.ForegroundColorSpan(accent),
+                0, 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
 }

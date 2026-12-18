@@ -1,5 +1,19 @@
 # Changelog
 
+## [v1.7.0] - 2026-12-18
+
+### Unified Floating Glass OSD, Mobile Swipe-to-Seek, Ranking Medals, Watch Progress Bars & Mobile OTA Checker
+- **Unified tvOS / iOS Floating Glass Player OSD (`TvStyle.kt`, `MainActivity.kt`, `MobilePlayerActivity.kt`)**:
+  - Replaced legacy grey Android `Toast` popups during playback (danmaku toggle, speed change, sleep timer, decoder strategy switch) with the top-right frosted obsidian-glass capsule featuring a Coral-Gold glowing dot (`●`).
+- **Mobile Player Horizontal Swipe-to-Seek (`MobilePlayerActivity.kt`)**:
+  - Dragging horizontally on the portrait player previews the target timestamp and delta (`⏩ 01:24 / 02:10  (+15s)`) in a frosted center capsule and commits on release.
+- **Mobile Ranking Medals (`TOP 1/2/3`) & Continue-Watching Progress Bars (`MobileMainActivity.kt`)**:
+  - Brought TV's exact Gold / Silver / Bronze `TOP 1/2/3` & `#4+` corner badges to Mobile「热播榜」.
+  - Added sleek `3dp` Coral-Gold progress bars on Mobile「追剧书架」history rows, spring press physics across all cards/buttons, and shimmer skeleton loading on Mobile Search.
+- **Mobile Lite In-App OTA Update Checker & View-Stacking Fix (`MobileMainActivity.kt`)**:
+  - Added「检查新版本」in「我的」with mainland-China mirror fallback (`ghfast.top` → `gh.llkk.cc` → `gh-proxy.com` → `github.com`) and direct APK download dialog.
+  - Fixed view-stacking on Mobile screen re-renders when toggling quality, clearing cache, syncing shelf, or logging out.
+
 ## [v1.6.0] - 2026-12-17
 
 ### Synchronized TV & Mobile Lite Ecosystem Polish (iPadOS ↔ iOS Parity)
