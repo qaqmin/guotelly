@@ -1,5 +1,16 @@
 # Changelog
 
+## [v1.9.0] - 2026-12-18
+
+### Real-Device Pixel Audit Polish: Specular Button Hairlines, Active Episode Highlight & Symmetric 6×6 TV Settings
+- **TV Specular Hairlines & Active Episode Coral-Gold Ring (`MainActivity.kt`)**:
+  - Added whisper-thin specular hairlines (`TvStyle.outline`) to all unfocused TV buttons and Settings rows so secondary actions (「收藏」「完整简介」) and episode tiles stand out cleanly against obsidian-glass cards.
+  - Upgraded the active episode tile with a crisp Coral-Gold (`#FF6B4A`) border and bold Coral-Gold typography plus spring focus lift.
+- **Symmetric 6×6 TV Settings & Direct `:8991` LAN Console Row (`MainActivity.kt`)**:
+  - Added a 6th right-column row **「局域网手机控制台 · http://<TV-IP>:8991」** displaying the TV's live LAN URL, balancing both Settings columns (`6 × 6`) into pixel-perfect symmetry.
+- **Mobile Lite Specular Pill Hairlines & Repository Links (`MobileMainActivity.kt`)**:
+  - Aligned unfocused Mobile pills with specular `OUTLINE` hairline borders and added direct GitHub & Codeberg repository links in「我的」.
+
 ## [v1.8.0] - 2026-12-18
 
 ### TV Poster Progress Bars & Staggered Reveal, Mobile Obsidian-Glass Detail/Update Sheets & Edge Brightness/Volume Gestures

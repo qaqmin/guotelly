@@ -60,6 +60,11 @@ This project is maintained in spare time, powered purely by passion. If GuoTelly
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete history.
 
+### 🆕 v1.9.0 (2026-12-18) — Specular Button Hairlines, Active Episode Highlight & Symmetric 6×6 TV Settings
+- **TV Specular Hairlines & Active Episode Ring**: Added subtle specular hairlines to all unfocused TV buttons & Settings rows, plus a Coral-Gold border + bold highlight on the active episode tile.
+- **Symmetric 6×6 TV Settings + Live `:8991` LAN Row**: Added **「局域网手机控制台 · http://<TV-IP>:8991」** to the right Settings column for direct LAN discovery and 6×6 visual symmetry.
+- **Mobile Lite Parity**: Aligned unfocused Mobile pills with specular hairlines and added GitHub / Codeberg repo shortcuts in「我的」.
+
 ### 🆕 v1.8.0 (2026-12-18) — TV Poster Progress Bars & Staggered Reveal, Mobile Glass Detail Sheet & Edge Gestures
 - **TV Poster Watch-Progress Bars & Cascade Reveal**: Added `4dp` Coral-Gold continue-watching bars along the bottom of watched TV posters and `22ms`-staggered cascade entrance animations.
 - **Mobile Obsidian-Glass Detail & Update Sheets**: Long-press any Mobile poster card for a dark obsidian-glass Drama Detail sheet (synopsis, resume status, cloud favorite toggle, play CTA), and upgraded the Mobile update dialog to dark obsidian glass.

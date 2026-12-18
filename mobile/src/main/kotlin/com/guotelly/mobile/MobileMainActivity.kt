@@ -155,6 +155,7 @@ class MobileMainActivity : Activity() {
     private fun pillBg(selected: Boolean): GradientDrawable = GradientDrawable().apply {
         cornerRadius = dp(16).toFloat()
         setColor(if (selected) ACCENT else CARD)
+        if (!selected) setStroke(dp(1).coerceAtLeast(1), OUTLINE)
     }
 
     private fun cardBg(radiusDp: Int = 12): GradientDrawable = GradientDrawable().apply {
@@ -782,6 +783,12 @@ class MobileMainActivity : Activity() {
             setPadding(0, dp(10), 0, 0)
         }
         otaRow.addView(actionBtn("检查新版本", false) { checkMobileUpdate() })
+        otaRow.addView(actionBtn("GitHub 主页", false) {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/qaqmin/guotelly")))
+        })
+        otaRow.addView(actionBtn("Codeberg 镜像", false) {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://codeberg.org/min09577/guotelly")))
+        })
         prefCard.addView(otaRow)
         val pLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         pLp.topMargin = dp(12)

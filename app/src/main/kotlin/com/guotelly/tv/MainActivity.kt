@@ -315,11 +315,25 @@ class MainActivity: Activity() {
     private fun row()=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
     private fun focusStyle(view: View,selected: Boolean=false) {
         view.id=View.generateViewId(); view.isFocusable=true; view.isFocusableInTouchMode=true
-        // Focus ring is white across all buttons, matching the top nav's focus colour.
-        fun paint(focused: Boolean) { view.background=rounded(if(focused) TvStyle.raised else if(selected) Color.rgb(61,39,34) else surface,if(focused) white else Color.TRANSPARENT) }
-        // Any button taking focus means no card is focused: collapse the title preview
-        // row. Deterministic — does not depend on the card's focus-loss event firing.
-        paint(false); view.setOnFocusChangeListener { _,focused -> paint(focused); if(focused) selectionPreview?.blank() }
+        // Specular obsidian hairlines on unfocused buttons, Coral-Gold ring on selected episode/item, white focus ring on focused.
+        fun paint(focused: Boolean) {
+            val fill=when {
+                focused -> TvStyle.raised
+                selected -> TvStyle.accentSoft
+                else -> Color.rgb(24,32,46)
+            }
+            val border=when {
+                focused -> white
+                selected -> accent
+                else -> TvStyle.outline
+            }
+            view.background=TvStyle.shape(this,fill,border,12)
+            if(view is TextView && selected) {
+                view.setTextColor(if(focused) white else accent)
+                view.setTypeface(null,Typeface.BOLD)
+            }
+        }
+        paint(false); view.setOnFocusChangeListener { _,focused -> paint(focused); TvStyle.animateFocus(view,focused,1.03f); if(focused) selectionPreview?.blank() }
     }
     private fun button(label: String,selected: Boolean=false,onClick: ()->Unit): TextView = text(label,15f).apply {
         gravity=Gravity.CENTER; setPadding(dp(14),dp(10),dp(14),dp(10)); minHeight=dp(42); focusStyle(this,selected); setOnClickListener { onClick() }
@@ -1384,8 +1398,8 @@ class MainActivity: Activity() {
         fun setting(group: LinearLayout,label: String,action: ()->Unit): TextView {
             val view=button(label,onClick=action).apply {
                 gravity=Gravity.CENTER_VERTICAL; setPadding(dp(13),dp(11),dp(13),dp(11))
-                background=rounded(bg)
-                setOnFocusChangeListener { _,focused -> background=rounded(if(focused) TvStyle.raised else bg,if(focused) accent else TvStyle.outline); TvStyle.animateFocus(this,focused,1.02f) }
+                background=TvStyle.shape(this@MainActivity,bg,TvStyle.outline,12)
+                setOnFocusChangeListener { _,focused -> background=TvStyle.shape(this@MainActivity,if(focused) TvStyle.raised else bg,if(focused) accent else TvStyle.outline,12); TvStyle.animateFocus(this,focused,1.02f) }
             }
             group.addView(view,lp(-1,-2).apply { bottomMargin=dp(8) })
             return view
@@ -1428,10 +1442,22 @@ class MainActivity: Activity() {
         hidden=setting(device,"恢复隐藏推荐  ·  ${library.hidden().size} 部") {
             library.unhideAll(); hidden.text="恢复隐藏推荐  ·  0 部"; Toast.makeText(this,"热门推荐已恢复",Toast.LENGTH_SHORT).show()
         }
+        val lanIp=runCatching {
+            java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+                .filter { it.isUp && !it.isLoopback }
+                .flatMap { it.inetAddresses.toList() }
+                .firstOrNull { it is java.net.Inet4Address && !it.isLoopbackAddress && !it.hostAddress.orEmpty().startsWith("100.") }
+                ?.hostAddress
+        }.getOrNull() ?: "电视IP"
+        val lanUrl="http://$lanIp:8991"
+        lateinit var lanConsole: TextView
+        lanConsole=setting(device,"局域网手机控制台  ·  $lanUrl") {
+            tvTools.info("局域网手机控制台", "同一 Wi-Fi 下用手机浏览器打开：\n$lanUrl\n\n支持手机打字搜剧、一键推送到电视起播、倍速/定时休眠与解码模式切换。", lanConsole)
+        }
         lateinit var updates: TextView
         updates=setting(device,"版本与更新  ·  ${BuildConfig.VERSION_NAME}") { showUpdateWithAbout(updates) }
         val license=setting(device,"关于果视与开源许可") { showAboutDialog() }
-        val left=listOf(qualityButton,defaultSpeed,frame,autoNextButton,danmakuButton,danmakuStyleButton); val right=listOf(account,backup,hidden,updates,license)
+        val left=listOf(qualityButton,defaultSpeed,frame,autoNextButton,danmakuButton,danmakuStyleButton); val right=listOf(account,backup,hidden,lanConsole,updates,license)
         listOf(left,right).forEach { items -> items.forEachIndexed { index,view ->
             view.nextFocusUpId=items.getOrNull(index-1)?.id ?: nav[tab].id
             view.nextFocusDownId=items.getOrNull(index+1)?.id ?: view.id
