@@ -370,6 +370,7 @@ class MobileMainActivity : Activity() {
                         setPadding(dp(4), dp(4), dp(4), dp(6))
                         attachPressPhysics(this)
                         setOnClickListener { openPlayer(s) }
+                        setOnLongClickListener { showDramaDetailSheet(s); true }
                     }
                     val posterWrap = FrameLayout(this)
                     val img = ImageView(this).apply {
@@ -846,14 +847,7 @@ class MobileMainActivity : Activity() {
                 } else {
                     val dlRaw = "https://github.com/qaqmin/guotelly/releases/download/$tag/GuoTelly-Mobile-$tag-release.apk"
                     val dlUrl = if (usedPrefix.isNotBlank()) "$usedPrefix$dlRaw" else dlRaw
-                    AlertDialog.Builder(this)
-                        .setTitle("发现果视手机版 $tag")
-                        .setMessage(notes)
-                        .setPositiveButton("下载新版 APK") { _, _ ->
-                            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(dlUrl)))
-                        }
-                        .setNegativeButton("稍后再说", null)
-                        .show()
+                    showGlassUpdateDialog(tag, notes, dlUrl)
                 }
             }
         }
@@ -987,6 +981,148 @@ class MobileMainActivity : Activity() {
             }
             .setNegativeButton("取消", null)
             .show()
+    }
+
+    private fun showGlassUpdateDialog(tag: String, notes: String, dlUrl: String) {
+        val dlg = android.app.Dialog(this)
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        dlg.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xF618202E.toInt(), 0xFA0D111A.toInt())
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1).coerceAtLeast(1), OUTLINE)
+            }
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+        }
+        panel.addView(TextView(this).apply {
+            text = "发现果视手机版 $tag"
+            textSize = 17f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(TEXT)
+        })
+        panel.addView(TextView(this).apply {
+            text = notes
+            textSize = 13.5f
+            setTextColor(MUTED)
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(0, dp(10), 0, dp(16))
+        })
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+        }
+        row.addView(actionBtn("稍后再说", false) { dlg.dismiss() })
+        row.addView(actionBtn("下载新版 APK", true) {
+            dlg.dismiss()
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(dlUrl)))
+        })
+        panel.addView(row)
+        dlg.setContentView(panel, ViewGroup.LayoutParams(dp(316), ViewGroup.LayoutParams.WRAP_CONTENT))
+        dlg.show()
+    }
+
+    private fun showDramaDetailSheet(series: Series) {
+        val dlg = android.app.Dialog(this)
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        dlg.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xF61A2334.toInt(), 0xFA0D111A.toInt())
+            ).apply {
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1).coerceAtLeast(1), OUTLINE)
+            }
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val poster = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(10).toFloat()) }
+            }
+            clipToOutline = true
+            setBackgroundColor(0xFF1E293B.toInt())
+        }
+        top.addView(poster, LinearLayout.LayoutParams(dp(84), dp(116)))
+        images.load(series.cover, poster)
+
+        val meta = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), 0, 0, 0)
+        }
+        meta.addView(TextView(this).apply {
+            text = series.title
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(TEXT)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        })
+        val subText = listOf(series.badge, series.tags).filter { it.isNotBlank() }.joinToString("  ·  ")
+        if (subText.isNotBlank()) {
+            meta.addView(TextView(this).apply {
+                text = subText
+                textSize = 12f
+                setTextColor(ACCENT)
+                maxLines = 2
+                setPadding(0, dp(6), 0, 0)
+            })
+        }
+        val saved = store.progressFor(series.id)
+        meta.addView(TextView(this).apply {
+            text = if (saved != null) "上次看到第 ${saved.episodeIndex + 1} 集 · ${formatMs(saved.positionMs)}" else "点击立即起播 · 支持上下滑切集"
+            textSize = 12f
+            setTextColor(MUTED)
+            setPadding(0, dp(6), 0, 0)
+        })
+        top.addView(meta, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        panel.addView(top)
+
+        if (series.description.isNotBlank()) {
+            panel.addView(TextView(this).apply {
+                text = series.description
+                textSize = 13f
+                setTextColor(0xFFCBD5E1.toInt())
+                maxLines = 4
+                ellipsize = TextUtils.TruncateAt.END
+                setLineSpacing(dp(3).toFloat(), 1f)
+                setPadding(0, dp(12), 0, 0)
+            })
+        }
+
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, dp(16), 0, 0)
+        }
+        val isFavInit = store.isFavorite(series.id)
+        lateinit var favBtn: TextView
+        favBtn = actionBtn(if (isFavInit) "★ 已藏" else "☆ 收藏", false) {
+            io.execute {
+                val added = account.toggleFavorite(series)
+                main.post {
+                    favBtn.text = if (added) "★ 已藏" else "☆ 收藏"
+                    Toast.makeText(this@MobileMainActivity, if (added) "已收藏并同步" else "已取消收藏", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        actions.addView(favBtn)
+        actions.addView(actionBtn(if (saved != null) "▶ 继续播放" else "▶ 立即播放", true) {
+            dlg.dismiss()
+            openPlayer(series)
+        })
+        panel.addView(actions)
+        dlg.setContentView(panel, ViewGroup.LayoutParams(dp(324), ViewGroup.LayoutParams.WRAP_CONTENT))
+        dlg.show()
     }
 
     private fun openPlayer(series: Series) {

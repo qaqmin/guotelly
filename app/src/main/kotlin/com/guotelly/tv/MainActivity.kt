@@ -1068,7 +1068,24 @@ class MainActivity: Activity() {
             artwork.addView(rankPill,FrameLayout.LayoutParams(-2,-2,Gravity.TOP or Gravity.START).apply { setMargins(dp(6),dp(6),0,0) })
         }
         card.addView(text(item.title,14f).apply { maxLines=2; minLines=2; ellipsize=TextUtils.TruncateAt.END; setPadding(dp(3),dp(7),dp(3),0) },lp(-1,-2).apply { weight=1f })
-        val progress=if(tab==7 || collection=="resume") library.progress(item.id) else null
+        val anyProgress=library.progress(item.id)
+        if(anyProgress!=null && (anyProgress.duration>0L || anyProgress.completed)) {
+            val frac=if(anyProgress.completed) 1f else (anyProgress.position.toFloat()/anyProgress.duration.toFloat()).coerceIn(0.05f,1f)
+            val track=FrameLayout(this).apply {
+                background=GradientDrawable().apply { setColor(0x99080B12.toInt()); cornerRadius=dp(2).toFloat() }
+            }
+            val fill=View(this).apply {
+                background=GradientDrawable().apply { setColor(accent); cornerRadius=dp(2).toFloat() }
+            }
+            track.addView(fill,FrameLayout.LayoutParams(0,-1))
+            track.post {
+                val w=(track.width*frac).toInt().coerceAtLeast(dp(8))
+                fill.layoutParams=FrameLayout.LayoutParams(w,-1)
+            }
+            artwork.addView(track,FrameLayout.LayoutParams(-1,dp(4),Gravity.BOTTOM).apply { setMargins(dp(6),0,dp(6),dp(6)) })
+        }
+        TvStyle.staggeredReveal(card, cards.size)
+        val progress=if(tab==7 || collection=="resume") anyProgress else null
         // Unified card badge: deduplicate when item.badge already carries the heat string.
         val heat=if(tab==5 || tab==2) position?.heat else null
         val episodeText=if(tab==6) library.favoriteLabel(item.id) else if(progress!=null) if(library.watched(item.id)) "整剧已看完" else "第${progress.episodeIndex+1}集·${formatTime(progress.position)}" else item.badge

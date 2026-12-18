@@ -60,6 +60,12 @@ This project is maintained in spare time, powered purely by passion. If GuoTelly
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete history.
 
+### 🆕 v1.8.0 (2026-12-18) — TV Poster Progress Bars & Staggered Reveal, Mobile Glass Detail Sheet & Edge Gestures
+- **TV Poster Watch-Progress Bars & Cascade Reveal**: Added `4dp` Coral-Gold continue-watching bars along the bottom of watched TV posters and `22ms`-staggered cascade entrance animations.
+- **Mobile Obsidian-Glass Detail & Update Sheets**: Long-press any Mobile poster card for a dark obsidian-glass Drama Detail sheet (synopsis, resume status, cloud favorite toggle, play CTA), and upgraded the Mobile update dialog to dark obsidian glass.
+- **Mobile Player Edge Brightness & Volume Gestures**: Left-edge vertical drag adjusts screen brightness (`☀ XX%`), right-edge adjusts media volume (`🔊 XX%`), with center vertical swipe preserved for episode switching.
+- **Real-Device Verified**: Installed in-place and verified on Dangbei DBBOX-A2 (`v1.8.0`, 0 crashes) + Mobile Lite verified on Android emulator (`0` crashes).
+
 ### 🆕 v1.7.0 (2026-12-18) — Unified Floating Glass OSD, Swipe-to-Seek, Mobile Ranking Medals & OTA Checker
 - **Unified Floating Glass Player OSD (TV & Mobile)**: Routed playback speed, danmaku toggle, sleep timer, and decoder switches to the top-right frosted obsidian-glass capsule (`●`) instead of legacy system Toasts.
 - **Mobile Horizontal Swipe-to-Seek**: Drag horizontally on the portrait player for a live frosted seek preview capsule (`⏩ 01:24 / 02:10  (+15s)`) that commits smoothly on release.

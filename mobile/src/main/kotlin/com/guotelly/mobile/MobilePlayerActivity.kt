@@ -79,6 +79,8 @@ class MobilePlayerActivity : Activity() {
     private var hStartY = 0f
     private var hBasePosMs = 0L
     private var hTargetPosMs = 0L
+    private var vEdgeMode = 0 // 0=none, 1=brightness (left 20%), 2=volume (right 20%)
+    private var vBaseVal = 0f
     private lateinit var favBtn: TextView
     private lateinit var speedBtn: TextView
     private lateinit var playPauseBtn: TextView
@@ -262,7 +264,7 @@ class MobilePlayerActivity : Activity() {
         playerView.setOnTouchListener { _, ev ->
             when (ev.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    hStartX = ev.x; hStartY = ev.y; hSeeking = false
+                    hStartX = ev.x; hStartY = ev.y; hSeeking = false; vEdgeMode = 0
                     hBasePosMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -286,9 +288,47 @@ class MobilePlayerActivity : Activity() {
                             seekPreview.text = "$arrow  ${fmt(hTargetPosMs)} / ${fmt(dur)}  (${sign}${actualDeltaSec}s)"
                             return@setOnTouchListener true
                         }
+
+                        val screenW = resources.displayMetrics.widthPixels.coerceAtLeast(1)
+                        val screenH = resources.displayMetrics.heightPixels.coerceAtLeast(1)
+                        if (!hSeeking && vEdgeMode == 0 && abs(dy) > dp(24) && abs(dy) > abs(dx) * 1.5f) {
+                            if (hStartX < screenW * 0.22f) {
+                                vEdgeMode = 1
+                                val cur = window.attributes.screenBrightness
+                                vBaseVal = if (cur < 0f) 0.5f else cur
+                                seekPreview.animate().cancel(); seekPreview.visibility = View.VISIBLE; seekPreview.alpha = 1f
+                            } else if (hStartX > screenW * 0.78f) {
+                                vEdgeMode = 2
+                                val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+                                val maxV = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                                vBaseVal = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat() / maxV
+                                seekPreview.animate().cancel(); seekPreview.visibility = View.VISIBLE; seekPreview.alpha = 1f
+                            }
+                        }
+                        if (vEdgeMode == 1) {
+                            val nextB = (vBaseVal - dy / (screenH * 0.55f)).coerceIn(0.05f, 1.0f)
+                            val lp = window.attributes
+                            lp.screenBrightness = nextB
+                            window.attributes = lp
+                            seekPreview.text = "☀  亮度 ${(nextB * 100).toInt()}%"
+                            return@setOnTouchListener true
+                        } else if (vEdgeMode == 2) {
+                            val nextV = (vBaseVal - dy / (screenH * 0.55f)).coerceIn(0f, 1.0f)
+                            val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+                            val maxV = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                            am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (nextV * maxV).toInt(), 0)
+                            seekPreview.text = "🔊  音量 ${(nextV * 100).toInt()}%"
+                            return@setOnTouchListener true
+                        }
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (vEdgeMode != 0) {
+                        vEdgeMode = 0
+                        seekPreview.animate().alpha(0f).setDuration(180L)
+                            .withEndAction { seekPreview.visibility = View.GONE; seekPreview.alpha = 1f }.start()
+                        return@setOnTouchListener true
+                    }
                     if (hSeeking) {
                         hSeeking = false
                         if (ev.action == MotionEvent.ACTION_UP) {

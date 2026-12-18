@@ -1,5 +1,19 @@
 # Changelog
 
+## [v1.8.0] - 2026-12-18
+
+### TV Poster Progress Bars & Staggered Reveal, Mobile Obsidian-Glass Detail/Update Sheets & Edge Brightness/Volume Gestures
+- **TV Continue-Watching Poster Progress Bars & Cascade Reveal (`TvStyle.kt`, `MainActivity.kt`)**:
+  - Overlaid sleek `4dp` Coral-Gold (`#FF6B4A`) progress bars at the bottom of poster artwork for watched dramas across TV grids, matching Mobile Shelf progress bars.
+  - Added Apple tvOS staggered cascade entrance (`22ms` per card, `220ms` ease-out) for first-screen catalog cards.
+- **Mobile Obsidian-Glass Drama Detail Sheet & Update Dialog (`MobileMainActivity.kt`)**:
+  - Long-press any poster card on Mobile to open a dark obsidian-glass Drama Detail sheet with rounded poster, synopsis, watch-resume status,「▶ 立即播放 / 继续播放」Coral-Gold CTA, and cloud-synced「★ 已藏 / ☆ 收藏」toggle.
+  - Upgraded the Mobile in-app update dialog from default system `AlertDialog` to a dark obsidian-glass card matching the app's unified theme.
+- **Mobile Player Edge Brightness & Volume Gestures (`MobilePlayerActivity.kt`)**:
+  - Slide up/down on the left edge (`<22%`) for screen brightness (`☀ XX%`) and right edge (`>78%`) for media volume (`🔊 XX%`) with frosted center feedback, while keeping center vertical swipe for episode switching and horizontal drag for seeking.
+- **Real-Device TV Box Acceptance**:
+  - Installed in-place and verified live on Dangbei DBBOX-A2 (`100.103.146.22:5555`, `versionCode=10800`, 0 crashes) alongside Mobile Lite verification on cloud emulator (`0` crashes).
+
 ## [v1.7.0] - 2026-12-18
 
 ### Unified Floating Glass OSD, Mobile Swipe-to-Seek, Ranking Medals, Watch Progress Bars & Mobile OTA Checker

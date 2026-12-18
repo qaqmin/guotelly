@@ -292,4 +292,19 @@ object TvStyle {
             )
         }
     }
+
+    /** Subtle Apple tvOS cascade entrance for first-screen catalog cards. */
+    fun staggeredReveal(view: View, index: Int) {
+        if (index !in 0..9) return
+        val d = view.resources.displayMetrics.density
+        view.animate().cancel()
+        view.alpha = 0f
+        view.translationY = 10f * d
+        view.animate()
+            .alpha(1f).translationY(0f)
+            .setStartDelay(index * 22L)
+            .setDuration(220L)
+            .setInterpolator(revealCurve)
+            .start()
+    }
 }
