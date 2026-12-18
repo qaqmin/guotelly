@@ -3,7 +3,7 @@
 </p>
 
 # <p align="center">GuoTelly · 果视</p>
-<p align="center"><strong>Unofficial Hongguo Short Drama Android TV Client | Pure Kotlin · Zero JNI · ~3 MB | Allwinner CedarC Anti-Green-Screen Guard | Always-On :8991 LAN Phone Console | Media3 Streaming CENC-MP4 Decryption</strong></p>
+<p align="center"><strong>Unofficial Hongguo Short Drama Client for Android TV & Mobile Lite | Pure Kotlin · Zero JNI · ~2.9 MB / ~2.5 MB | Obsidian Cinema & Coral-Gold Design | Bidirectional Cloud Sync | Always-On :8991 LAN Console | Live In-App OTA</strong></p>
 <p align="center">
     <a href="https://github.com/qaqmin/guotelly/releases/latest">
         <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
@@ -21,17 +21,18 @@
 ---
 
 > ### 👤 Maintainer's Corner
-> Part of the **`*Telly` living-room family** alongside **BTelly**, **LiveTelly**, and **DouTelly**.
-> Built for smooth, ad-free short-drama bingeing on real Chinese TV boxes and smart TVs, with full control over decoder workarounds and upstream protocol fixes.
+> Part of the **`*Telly` living-room & mobile family** alongside **BTelly**, **LiveTelly**, and **DouTelly**.
+> Built as a synchronized **TV + Mobile Lite** monorepo (iPadOS ↔ iOS parity): ad-free short-drama bingeing, unified Obsidian-Coral visual craft, full cloud account sync, and zero bloatware.
 >
-> - 📺 **Target devices**: Dangbei DBBOX-A2 (Allwinner H618, 32-bit `armeabi-v7a`, Android 12) & Xiaomi TV / Android TV boxes (Android 7.0+)
+> - 📺 **TV Edition (`com.guotelly.tv`, ~2.88 MB)**: Built for Android TV boxes & smart TVs (Android 7.0+, 32-bit `armeabi-v7a` & 64-bit), with Allwinner CedarC anti-green-screen guard and one-click in-app OTA.
+> - 📱 **Mobile Lite Edition (`com.guotelly.mobile`, ~2.51 MB)**: Built in the same monorepo sharing `:core`, `0 B` video disk cache, `24 MB` cover LRU cap, swipe-to-switch portrait player, installable side-by-side.
 > - 🔄 **Mirrors**: Primary on [GitHub (`qaqmin/guotelly`)](https://github.com/qaqmin/guotelly) · Mirror on [Codeberg (`min09577/guotelly`)](https://codeberg.org/min09577/guotelly)
 
 ---
 
 ## ☕ Optional Sponsorship
 
-This project is maintained in spare time, powered purely by passion. If GuoTelly solves a problem for your living-room TV or saves you tinkering time, a **Star** is already a huge encouragement.
+This project is maintained in spare time, powered purely by passion. If GuoTelly solves a problem for your living-room TV or phone, a **Star** is already a huge encouragement.
 
 <p align="center">
     <img src="docs/images/sponsor_qr.png" alt="Sponsor QR (Binance · BEP-20)" width="320">
@@ -44,13 +45,57 @@ This project is maintained in spare time, powered purely by passion. If GuoTelly
 
 | Feature | Description |
 |------|------|
-| ⚡ **Ultra-Light ~3.0 MB APK** | Pure Kotlin + Android Native View + Media3, zero JNI libraries — runs natively on both 32-bit `armeabi-v7a` boxes and 64-bit TVs |
-| 🛡️ **Allwinner CedarC Anti-Green-Screen** | Auto-detects `OMX.allwinner.video.decoder.avc` / `c2.allwinner` and prioritizes `c2.android.avc.decoder` software AVC in `AUTO` mode; switchable `AUTO / SOFT / HARD` anytime |
-| 📱 **Always-On `:8991` LAN Phone Console** | Open `http://<TV-IP>:8991` on your phone to search dramas, 1-tap push & auto-play any episode, control speed (`0.5x–2.5x`), sleep timer, and decoder mode |
-| 🔐 **Streaming CENC-MP4 Decryption** | Custom Media3 `DataSource` performs HTTP Range on-demand decryption in memory with zero full-episode disk writes |
-| 🔀 **Dual-Track Source & Hot Config** | Official SSR primary with App API fallback, runtime playback-shape memory, and hot-updatable endpoint config |
-| 🎬 **TV-First Binge UX** | Segmented episode picker, auto-next episode & next season, timeline danmaku, local resume history, and optional cloud account sync |
-| 📦 **Dedicated V1+V2 Signing & OTA** | Independent RSA-4096 keystore with SHA-256 + certificate verification and mainland-China mirror OTA updates |
+| 🎨 **Obsidian Cinema & Coral-Gold Craft** | Synchronized TV & Mobile visual language: whisper-thin specular glass hairlines, Apple tvOS dual-curve spring focus physics, iOS press springs, breathing shimmer skeletons, and `420ms` dynamic poster ambient glow |
+| ⚡ **Ultra-Light Zero-JNI APKs** | Pure Kotlin + Native Views + Media3 (`~2.88 MB` TV / `~2.51 MB` Mobile) — zero ad/bloat SDKs, runs natively on 32-bit & 64-bit devices |
+| ☁️ **Hongguo Cloud Account Sync** | QR / SMS / session login with instant real-time UI refresh and full paginated bidirectional **Favorites & Watch History** sync (local records preserved on logout) |
+| 🎬 **Flagship Dual-Platform Playback** | TV: `DPAD_UP`/`DOWN` direct episode switch, floating frosted-glass switch capsule, slide-in Episode Panel & fluid HUD; Mobile: vertical swipe episode switch, double-tap spring play/pause, long-press `2.0x` boost & dark glass episode grid |
+| 🛡️ **Allwinner CedarC Anti-Green-Screen** | Auto-detects `OMX.allwinner` / `c2.allwinner` and prioritizes `c2.android.avc.decoder` in `AUTO` mode; switchable `AUTO / SOFT / HARD` anytime |
+| 🧹 **Mobile Storage Guard (`0 B` Video Cache)** | In-memory streaming CENC-MP4 decryption with zero full-episode disk writes and a hard `24 MB` LRU cap on cover art with one-tap purge |
+| 📱 **Always-On `:8991` LAN Phone Console** | Open `http://<TV-IP>:8991` on your phone to search dramas, 1-tap push & auto-play on TV, control speed (`0.5x–2.5x`), sleep timer, and decoder mode |
+| 📦 **One-Click In-App OTA & Verification** | Dedicated RSA-4096 signing key with live `update.json` OTA manifest (mainland-China mirror fallback) and public `SHA256SUMS.txt` download verification |
+
+---
+
+## 🆕 Recent Updates
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete history.
+
+### 🆕 v1.6.0 (2026-12-17) — Synchronized TV & Mobile Lite Ecosystem Polish
+- **Unified Shimmer Skeleton Loading**: Replaced plain loading text on TV Home/Rank/Search, TV Detail Hero, and Mobile Home with breathing obsidian-glass skeleton cards.
+- **Unified Dynamic Poster Ambient Glow**: Extended TV's `420ms` `TransitionDrawable` poster ambient backdrop glow to Mobile Home's featured `#1` poster.
+- **Mobile Player Obsidian-Coral Parity**: Rebuilt `MobilePlayerActivity` with soft cinema gradient scrims, Coral-Gold (`#FF6B4A`) progress & highlights, floating top-right `● 第 X 集 / 共 Y 集` frosted switch capsule (`1.8s` auto-fade), `200ms` slide/fade HUD with `3.8s` auto-hide, double-tap spring play/pause badge, frosted `2.0x` boost pill, and dark obsidian-glass episode grid picker.
+- **Detail Alignment**: Added Coral-Gold dot styling to TV's episode capsule, unified Mobile card borders to specular white (`0x1FFFFFFF`), and fixed Mobile Home mode pill switching.
+
+### 🆕 v1.5.0 (2026-12-17) — Dynamic Poster Ambient Glow, Switch Capsule & Live OTA
+- **Apple TV+ Dynamic Poster Ambient Glow**: Samples each drama's Detail Hero poster (<1ms) into a low-luminance cinema tint and crossfades (`420ms`) the Detail backdrop.
+- **Floating Frosted-Glass Episode Switch Capsule**: Top-right `● 第 X 集 / 共 Y 集` capsule slides in on episode switches and auto-fades after `1.8s`.
+- **Glassified TV Search Screen**: Rebuilt the A–Z keyboard column as an obsidian-glass card with Coral-Gold Search CTA.
+- **Live One-Click In-App OTA**: Published schema-1 `update.json` alongside release APKs for direct one-click upgrades inside TV **Settings → 版本与更新**.
+
+### 🆕 v1.4.0 (2026-12-17) — Apple tvOS / iOS Fluid Motion Physics
+- Added dual-curve tvOS spring focus physics (`235ms` `OvershootInterpolator(1.45f)` + `-2dp` float + `16dp` elevation / `175ms` settle), `220–240ms` async poster crossfade, fluid slide/fade Player HUD, Control-Center right-to-left slide-in `EpisodePanel`, and Mobile Lite iOS spring press physics + `200ms` tab crossfade.
+
+### 🆕 v1.3.0 (2026-12-17) — Flagship TV Detail Hero & Unified Mobile Theme
+- Rebuilt TV Detail Hero into a `18dp` obsidian-glass showcase (`144×204dp` rounded `CENTER_CROP` poster, Coral-Gold `▶` CTA, Related Seasons polish) and aligned Mobile Lite to the exact Obsidian Cinema & Coral-Gold palette.
+
+### 🆕 v1.2.0 (2026-12-17) — BTelly-Grade TV Visual Overhaul & Ranking Medals
+- Upgraded TV chrome to obsidian-glass pills, `TOP 1/2/3` gold/silver/bronze ranking medals, fixed duplicate heat tags, cleaned Settings/About repo links, and updated OTA asset matcher for `GuoTelly-TV-v*.apk`.
+
+### 🆕 v1.1.0 (2026-12-17) — Full Paginated Cloud History Sync & Instant Login Refresh
+- Fixed single-page cloud history truncation with full paginated fetch (`hasMore`/`nextOffset`), wired instant reactive UI refresh on QR/SMS login without switching tabs, and added direct `DPAD_UP`/`DPAD_DOWN` episode switching.
+
+### 🆕 v1.0.x (2026-12-16) — Foundation & Mobile Lite Launch
+- Initial monorepo (`:core`, `:app`, `:mobile`), Allwinner CedarC anti-green-screen guard, `:8991` LAN Phone Console, streaming CENC-MP4 decryption, and Mobile Lite (`~2.5 MB`, `0 B` video disk cache).
+
+---
+
+## 📦 Release Assets Explained
+
+Each release includes four public files:
+- `GuoTelly-TV-v*.apk` — Android TV Edition (`com.guotelly.tv`)
+- `GuoTelly-Mobile-v*.apk` — Mobile Lite Edition (`com.guotelly.mobile`)
+- `SHA256SUMS.txt` — Public SHA-256 checksums of the APKs for download integrity verification (contains no keys or secrets)
+- `update.json` — Public OTA version manifest read by TV **Settings → 版本与更新** for one-click updates (contains only version number, APK filename, size, public SHA-256, and release notes)
 
 ---
 
@@ -71,7 +116,7 @@ This project is maintained in spare time, powered purely by passion. If GuoTelly
 ```bash
 git clone https://github.com/qaqmin/guotelly.git
 cd guotelly
-./gradlew :core:test :app:assembleRelease
+./gradlew :core:test :app:assembleRelease :mobile:assembleRelease
 ```
 
 ## 📄 License & Attribution
@@ -79,12 +124,3 @@ cd guotelly
 Licensed under **GPL-3.0-only**. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for full third-party attributions (`fyworld/hongguoTV`, `N3urda/hongguoTV`, `drpys`).
 
 > **⚠️ Disclaimer:** Unofficial third-party client for personal learning and technical research only. Not affiliated with Hongguo Short Drama or its operators.
-
-## Mobile Lite Edition (`:mobile` · `com.guotelly.mobile`)
-
-Built in the same monorepo sharing `:core` with the TV Edition (can be installed side-by-side):
-
-- **Ultra-lightweight (~2.50 MB APK)**: Native Android Views + Media3 with zero bloatware SDKs, eliminating the 1-2 GB storage footprint of official clients.
-- **Cloud Account Sync**: Supports **SMS / QR / session import** Hongguo login with bidirectional **Favorites & Watch History** sync (local records are preserved on logout).
-- **Storage Guard**: `0 B` video disk cache (pure in-memory CENC-MP4 streaming decryption) and a hard `24 MB` LRU cap on cover art cache with one-tap purge.
-- **Portrait Short-Drama Player**: Swipe up/down to switch episodes, episode drawer, `0.75x-2.0x` playback speed, and `480P/720P/1080P` quality cap.

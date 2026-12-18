@@ -2,8 +2,8 @@
   <a href="README.md">English</a> | <b>简体中文</b> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a>
 </p>
 
-# <p align="center">果视 · GuoTelly</p>
-<p align="center"><strong>红果短剧 Android TV 非官方原生客户端 | 纯 Kotlin · 零 JNI · ~3 MB | 全志 CedarC 自动防绿屏 | 常驻 :8991 手机局域网控制台 | Media3 内存流式解密</strong></p>
+# <p align="center">GuoTelly · 果视</p>
+<p align="center"><strong>红果短剧非官方 Android TV & 手机精简版客户端 | 纯 Kotlin · 零 JNI · 2.88 MB / 2.51 MB | 黑曜石影院 & 珊瑚金双端同步质感 | 红果云端双向同步 | 常驻 :8991 局域网遥控 | 电视端一键 OTA 更新</strong></p>
 <p align="center">
     <a href="https://github.com/qaqmin/guotelly/releases/latest">
         <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
@@ -12,79 +12,115 @@
         <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-green.svg">
     </a>
     <img alt="API" src="https://img.shields.io/badge/API-24%2B-brightgreen">
-    <img alt="Zero JNI" src="https://img.shields.io/badge/ABI-全架构零JNI-blue">
+    <img alt="Zero JNI" src="https://img.shields.io/badge/ABI-Universal%20Zero--JNI-blue">
     <a href="https://codeberg.org/min09577/guotelly">
-        <img alt="Codeberg 镜像" src="https://img.shields.io/badge/镜像-Codeberg-2185D0">
+        <img alt="Codeberg Mirror" src="https://img.shields.io/badge/Mirror-Codeberg-2185D0">
     </a>
 </p>
 
 ---
 
-> ### 👤 维护者小记
-> 属于 **`*Telly` 客厅大屏家族**（与 **BTelly B视机**、**LiveTelly 视界频道**、**DouTelly 抖视** 一脉相承）。
-> 专为国产电视盒子与智能电视打造，主打轻量化、自主可控的抗风控维护，以及针对真实盒子硬件的解码排坑。
+> ### 👤 维护者说明
+> **`*Telly` 客厅与移动生态家族**成员，与 **BTelly（B视机）**、**LiveTelly（视界频道）**、**DouTelly（抖视）** 同源打造。
+> 采用 **TV 版 + 手机精简版同仓库同步迭代**（类似 iPadOS ↔ iOS 的统一体验）：共享 `:core` 协议与同步核心，双端保持一致的黑曜石暗玻璃与珊瑚金旗舰视觉。
 >
-> - 📺 **核心适配设备**：当贝 DBBOX-A2（全志 H618，32 位 `armeabi-v7a`，Android 12）与小米电视 / 各类 Android TV 盒子（Android 7.0+）
-> - 🔄 **双仓库同步**：主仓 [GitHub (`qaqmin/guotelly`)](https://github.com/qaqmin/guotelly) · 备用镜像 [Codeberg (`min09577/guotelly`)](https://codeberg.org/min09577/guotelly)
+> - 📺 **电视版（`com.guotelly.tv`，约 2.88 MB）**：专为电视盒子与智能电视打造（Android 7.0+，兼容 32 位 `armeabi-v7a` 与 64 位），内置全志 CedarC 防绿屏护盾与设置内一键 OTA 更新。
+> - 📱 **手机精简版（`com.guotelly.mobile`，约 2.51 MB）**：极简原生构建，`0 B` 视频落盘缓存 + `24 MB` 封面硬上限，彻底告别官方客户端 1–2 GB 空间膨胀，可与电视版共存。
+> - 🔄 **双平台同步镜像**：主仓库 [GitHub (`qaqmin/guotelly`)](https://github.com/qaqmin/guotelly) · 镜像仓库 [Codeberg (`min09577/guotelly`)](https://codeberg.org/min09577/guotelly)
 
 ---
 
-## ☕ 随缘赞助
+## ☕ 随缘赞助（完全自愿）
 
-本项目利用业余时间用爱发电维护。如果果视刚好让你的客厅电视刷短剧更顺手，点个 **Star** 就是最大的鼓励。
+本项目完全在业余时间用爱发电维护。如果果视刚好让你的客厅电视或手机刷剧更顺手，点一个 **Star** 就已经是最大的鼓励。
 
 <p align="center">
     <img src="docs/images/sponsor_qr.png" alt="Sponsor QR (Binance · BEP-20)" width="320">
 </p>
-<p align="center"><i>Binance 钱包二维码 · USDT · BNB Smart Chain / BEP-20</i></p>
+<p align="center"><i>币安钱包收款码 · USDT · BNB Smart Chain / BEP-20</i></p>
 
 ---
 
-## ✨ 核心亮点
+## ✨ 核心特性
 
 | 特性 | 说明 |
 |------|------|
-| ⚡ **极致轻量化（~3.0 MB）** | 纯 Kotlin + Android 原生 View + Media3，**零 JNI 库**，通吃 32 位 `armeabi-v7a` 盒子与 64 位智能电视 |
-| 🛡️ **全志 CedarC 自动防绿屏** | 继承 LiveTelly / BTelly 实机经验，自动识别全志硬解并优先启用 `c2.android.avc.decoder` 软解 H.264，支持 **自动防绿屏 / 强制软解 / 优先硬解** 随时切换 |
-| 📱 **常驻 `:8991` 手机控制台** | 同局域网手机浏览器打开 `http://<电视IP>:8991`，支持搜剧一键直推起播指定集数、播放/暂停、上下集、倍速、定时停止与解码切换 |
-| 🔐 **内存流式 CENC-MP4 解密** | Media3 自定义 `DataSource` 通过 HTTP Range 按需分片并在内存中实时解密，不写满电视闪存 |
-| 🔀 **双轨采集与热更新配置** | 官网 SSR 优先 + App 接口回退，支持播放形态记忆与远端配置热更新 |
-| 🎬 **纯正大屏追剧体验** | 分段选集面板、自动连播与跨季连播、官方时间轴弹幕、本机续播记录与可选云账号同步 |
-| 📦 **独立签名与国内加速 OTA** | 独立 RSA-4096 V1+V2 双签密钥保障长期覆盖升级，内置 SHA-256 与签名校验及国内镜像加速更新 |
+| 🎨 **黑曜石影院 & 珊瑚金双端统一质感** | 对标 Apple tvOS / iOS 细节：微弱高光白毛玻璃细线边框、tvOS 双曲线弹簧焦点物理、iOS 按压回弹、双端呼吸微光骨架屏、`420ms` 海报实时取色氛围光 |
+| ⚡ **极致轻量化（零 JNI）** | 纯 Kotlin + 原生 View + Media3，TV 版 `2.88 MB` / 手机版 `2.51 MB`，零广告零臃肿 SDK |
+| ☁️ **红果云端账号双向同步** | 支持扫码 / 短信 / Cookie 导入登录，登录态实时刷新无需切页，完整分页拉取并双向同步 **收藏与播放历史**（退出登录后本地记录保留不丢失） |
+| 🎬 **双端流畅刷剧交互** | 电视端：上下键直接切集、右上角磨砂切集胶囊、右侧滑入选集面板与柔和渐变 HUD；手机端：上下滑切集、双击弹性播放/暂停徽章、长按 `2.0x` 加速与暗玻璃 4 列选集面板 |
+| 🛡️ **全志 CedarC 防绿屏护盾** | 自动识别全志硬解（`OMX.allwinner` / `c2.allwinner`），`AUTO` 模式优先 `c2.android.avc.decoder` 软解避开多片 H.264 绿屏，支持 `AUTO / SOFT / HARD` 随时切换 |
+| 🧹 **手机端零缓存膨胀守护** | 内存流式 CENC-MP4 解密，`0 B` 视频磁盘写入，封面缓存硬限 `24 MB` LRU 并支持一键清空 |
+| 📱 **常驻 `:8991` 局域网手机控制台** | 手机浏览器访问 `http://<电视IP>:8991` 即可搜剧、一键推送到电视起播，并遥控倍速（`0.5x–2.5x`）、定时休眠与解码器模式 |
+| 📦 **独立 V1+V2 签名 & 一键 OTA** | 独立 RSA-4096 签名密钥，Release 附带 `update.json`（内置国内镜像回退链路）与 `SHA256SUMS.txt` 公开校验文件，电视端设置内可一键检测升级 |
 
 ---
 
-## 📱 局域网控制台接口（`:8991`）
+## 🆕 更新记录
 
-| 路径 | 方法 | 说明 |
+完整变更请查看 [CHANGELOG.md](CHANGELOG.md)。
+
+### 🆕 v1.6.0（2026-12-17）— TV 与手机精简版同步质感升级（iPadOS ↔ iOS 同频）
+- **双端统一呼吸微光骨架屏**：TV 端首页/榜单/搜索与详情页 Hero 区、手机端首页 3 列片单均升级为黑曜石毛玻璃呼吸骨架屏，彻底告别纯文字加载提示。
+- **双端统一动态海报氛围光**：将 TV 端 `420ms` 海报实时取色氛围背景同步至手机端首页首推封面。
+- **手机播放器全面对齐 TV 黑曜石珊瑚金语言**：升级为影院级上下渐变遮罩、珊瑚金进度条与高亮态、右上角极简磨砂切集胶囊（`● 第 X 集 / 共 Y 集`，`1.8s` 自动淡出）、`200ms` 滑入淡出 HUD（`3.8s` 自动隐藏）、双击弹性播放/暂停图标、磨砂 `2.0x` 加速胶囊及暗玻璃 4 列网格选集面板。
+- **细节对齐与修复**：TV 端切集胶囊升级珊瑚金呼吸圆点；手机端卡片边框统一为微弱高光白细线（`0x1FFFFFFF`），修复手机首页顶部模式胶囊切换。
+
+### 🆕 v1.5.0（2026-12-17）— 详情页海报氛围光、磨砂切集胶囊与一键 OTA 打通
+- **Apple TV+ 级动态海报氛围光**：详情页封面加载后毫秒级采样主色，收敛到影院低明度色调并通过 `420ms` 平滑渐变融入背景。
+- **播放切集悬浮磨砂胶囊**：遥控器上下键切集时右上角滑入 `● 第 X 集 / 共 Y 集` 毛玻璃胶囊，`1.8s` 后自动淡出不遮挡画面。
+- **TV 搜索页暗玻璃重塑**：A–Z 键盘区升级为黑曜石毛玻璃面板，主「搜索」按钮采用珊瑚金焦点态。
+- **电视端一键 OTA 正式打通**：随发布上线 `update.json` 与国内镜像回退链路，电视端 **设置 → 版本与更新** 可直接一键升级。
+
+### 🆕 v1.4.0（2026-12-17）— Apple tvOS / iOS 级流体动效物理
+- 引入 tvOS 双曲线弹簧焦点物理（`235ms` `OvershootInterpolator(1.45f)` 上浮 + `16dp` 阴影 / `175ms` 柔和回落）、`220–240ms` 海报异步淡入、滑入淡出播放 HUD、控制中心式右侧滑入选集面板，以及手机端按压回弹物理与 `200ms` 标签页渐隐切换。
+
+### 🆕 v1.3.0（2026-12-17）— 电视详情页 Hero 重塑 & 手机端主题统一
+- 重构电视详情页 Hero 卡片（`18dp` 暗玻璃容器、`144×204dp` 圆角 `CENTER_CROP` 海报、珊瑚金 `▶` 主按钮、关联季视觉打磨），并将手机精简版全面统一至黑曜石影院 & 珊瑚金配色。
+
+### 🆕 v1.2.0（2026-12-17）— 对标 B视机视觉重构与排行榜奖牌
+- 重塑导航毛玻璃胶囊、`TOP 1/2/3` 金银铜排行榜奖牌，修复热度文字重复显示，清理「关于」页面为本仓库官方链接，升级 OTA 安装包匹配规则支持 `GuoTelly-TV-v*.apk`。
+
+### 🆕 v1.1.0（2026-12-17）— 云端历史完整分页同步 & 扫码登录实时刷新
+- 修复云端播放历史仅同步单页的问题（实现完整分页拉取与合并），扫码/短信登录后账号信息实时刷新无需切页，并优化电视端上下键直接切集逻辑。
+
+### 🆕 v1.0.x（2026-12-16）— 架构奠基与手机精简版首发
+- 搭建 `:core` / `:app` / `:mobile` 单仓库架构，落地全志 CedarC 防绿屏护盾、`:8991` 局域网手机控制台、Media3 内存流式 CENC-MP4 解密及手机精简版（`~2.5 MB`，`0 B` 视频磁盘缓存）。
+
+---
+
+## 📦 Release 附件说明
+
+每次发布包含 4 个公开文件，**均不包含任何私钥、密码或个人隐私信息**：
+- `GuoTelly-TV-v*.apk` — 电视版安装包（`com.guotelly.tv`）
+- `GuoTelly-Mobile-v*.apk` — 手机精简版安装包（`com.guotelly.mobile`）
+- `SHA256SUMS.txt` — 两个 APK 的公开 SHA-256 文件指纹，用于校验下载文件是否完整、未被篡改（并非签名密钥）
+- `update.json` — 电视端 **设置 → 版本与更新** 读取的公开版本清单（仅含版本号、APK 文件名、大小、公开校验值与更新说明），用于一键自动检测与下载更新
+
+---
+
+## 📱 局域网手机控制台接口（`:8991`）
+
+| 接口 | 方法 | 说明 |
 |------|------|------|
-| `/` | `GET` | 手机端暗色 Web 控制台（搜剧、直推起播、倍速/定时/切集/切解码） |
-| `/api/status` · `/api/now_playing` | `GET` | 查询当前设备、解码策略、剧集、集数、播放进度、倍速与定时状态 |
-| `/api/search?q=关键词` | `GET` | 实时搜索红果短剧并返回 JSON 列表 |
-| `/api/play` | `POST` | `{"bookId":"...", "title":"...", "episode":1}` — 推送到电视并自动起播指定集数 |
+| `/` | `GET` | 手机友好暗色网页控制台（搜剧、一键推送电视起播、倍速/休眠/解码器切换） |
+| `/api/status` · `/api/now_playing` | `GET` | 实时 JSON 状态（版本、设备、CedarC 状态、解码模式、当前剧集/集数/进度、倍速、休眠定时） |
+| `/api/search?q=<关键词>` | `GET` | 实时搜剧并返回 JSON 结果 |
+| `/api/play` | `POST` | `{"bookId":"...", "title":"...", "episode":1}` — 直接在电视端打开并起播 |
 | `/api/control` | `POST` | `{"action":"toggle_pause\|next\|prev\|seek\|speed\|sleep_timer\|decoder_mode", ...}` |
 
 ---
 
-## 🔨 源码构建
+## 🔨 从源码构建
 
 ```bash
 git clone https://github.com/qaqmin/guotelly.git
 cd guotelly
-./gradlew :core:test :app:assembleRelease
+./gradlew :core:test :app:assembleRelease :mobile:assembleRelease
 ```
 
-## 📄 开源协议与声明
+## 📄 开源协议与致谢
 
-本项目遵循 **GPL-3.0-only** 协议开源，完整上游来源归属见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)（感谢 `fyworld/hongguoTV`、`N3urda/hongguoTV`、`drpys` 等开源项目）。
+本项目采用 **GPL-3.0-only** 协议开源，完整第三方致谢见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)（`fyworld/hongguoTV`、`N3urda/hongguoTV`、`drpys`）。
 
-> **⚠️ 免责声明**：本项目仅为个人学习研究与技术交流用途的非官方客户端，与红果短剧官方无任何关联，严禁用于任何商业用途。
-
-## 手机轻量版（`:mobile` · `com.guotelly.mobile`）
-
-同仓库新增 **果视手机轻量版**（与电视版共用 `:core` 协议与解密内核，双端可同时独立安装）：
-
-- **极致轻巧（约 2.50 MB）**：对比官方客户端动辄 1-2 GB 空间占用，纯原生 View + Media3，零多余 SDK。
-- **红果账号云端同步**：支持 **短信验证码 / 扫码 / 会话导入** 登录红果账号，双向同步 **收藏与观看记录**，退出登录仍保留本机记录，换机不丢进度。
-- **空间守护**：视频流 **0 B 落盘缓存**（纯内存 CENC-MP4 流式解密），封面图磁盘缓存硬限 **24 MB** 自动 LRU 淘汰并支持一键清空。
-- **竖屏沉浸播放**：上下滑动切集、选集面板、0.75x-2.0x 倍速、480P/720P/1080P 清晰度上限，随时随地刷剧。
+> **⚠️ 免责声明：** 本项目为非官方第三方客户端，仅限个人学习与技术研究使用，与红果短剧及其运营方无任何关联。

@@ -3,27 +3,33 @@
 </p>
 
 # <p align="center">GuoTelly · 果视</p>
-<p align="center"><strong>非公式 Hongguo ショートドラマ Android TV クライアント | Pure Kotlin · Zero JNI · ~3 MB | Allwinner CedarC グリーンスクリーン対策 | 常駐 :8991 LAN スマホ操作コンソール</strong></p>
-<p align="center">
-    <a href="https://github.com/qaqmin/guotelly/releases/latest">
-        <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
-    </a>
-    <a href="https://github.com/qaqmin/guotelly/blob/main/LICENSE">
-        <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-green.svg">
-    </a>
-    <img alt="API" src="https://img.shields.io/badge/API-24%2B-brightgreen">
-    <a href="https://codeberg.org/min09577/guotelly">
-        <img alt="Codeberg Mirror" src="https://img.shields.io/badge/Mirror-Codeberg-2185D0">
-    </a>
-</p>
+<p align="center"><strong>非公式 Hongguo ショートドラマ Android TV & Mobile Lite クライアント | Pure Kotlin · Zero JNI · ~2.88 MB / ~2.51 MB | Obsidian Cinema & Coral-Gold | 双方向クラウド同期 | 一鍵 OTA</strong></p>
 
 ---
 
 ## ✨ 主な機能
-- **超軽量 ~3.0 MB APK（Zero JNI）**：Kotlin + Android Native View + Media3 で構築。32-bit (`armeabi-v7a`) TV ボックスおよび 64-bit Android TV（Android 7.0+）にネイティブ対応。
-- **Allwinner CedarC デコーダー保護**：Allwinner H616/H618 のハードウェア AVC グリーンスクリーンを自動検出し、`c2.android.avc.decoder` を優先適用（`AUTO / SOFT / HARD` 切替対応）。
-- **常駐 `:8991` LAN コンソール**：同一 Wi-Fi のスマホから `http://<TV-IP>:8991` を開き、作品検索・指定話数の即時再生プッシュ・再生速度・スリープタイマー・デコーダー切替が可能。
-- **メモリ内ストリーミング CENC-MP4 復号**：Media3 カスタム `DataSource` によりストレージを消費せず高速再生。
+
+- **TV 版 (`com.guotelly.tv`, ~2.88 MB) & Mobile Lite 版 (`com.guotelly.mobile`, ~2.51 MB)** を同一モノレポ（共通 `:core`）で同期開発。
+- **Obsidian Cinema & Coral-Gold デザイン**：tvOS デュアルカーブ・スプリングフォーカス、iOS タップ物理、ブリージング・シマー骨格ローディング、`420ms` ポスター動的アンビエントグロー。
+- **クラウドアカウント双方向同期**：QR / SMS / Cookie ログインに即時反映し、お気に入り・視聴履歴を全ページ同期。
+- **Allwinner CedarC 緑画面対策 & `:8991` LAN コンソール**：TV 向けデコーダー自動保護、スマホブラウザからの検索・ワンタップ TV 再生に対応。
+- **Mobile ストレージ保護**：動画ディスクキャッシュ `0 B`（メモリ内ストリーミング CENC-MP4 復号）、カバーキャッシュ上限 `24 MB` LRU。
+
+## 🆕 更新履歴（ハイライト）
+
+詳細は [CHANGELOG.md](CHANGELOG.md) をご覧ください。
+
+- **v1.6.0 (2026-12-17)**：TV & Mobile 同期シマー骨格ローディング、Mobile ホーム動的ポスターアンビエントグロー、Mobile プレーヤーを Obsidian-Coral（グラデーション HUD・右上切替カプセル・ダークガラス話数グリッド）へ刷新。
+- **v1.5.0 (2026-12-17)**：TV 詳細ページ動的ポスターアンビエントグロー、右上フロスト切替カプセル、TV 検索ガラスパネル、`update.json` によるアプリ内ワンクリック OTA 対応。
+- **v1.4.0 (2026-12-17)**：Apple tvOS / iOS 流体モーション物理、ポスタークロスフェード、スライド HUD / 話数パネル。
+- **v1.3.0 / v1.2.0 / v1.1.0**：TV 詳細 Hero カード刷新、ランキングメダル、全ページ視聴履歴同期＆ログイン即時反映、上下キー直接話数切替。
+
+## 📦 リリースファイルについて
+
+- `GuoTelly-TV-v*.apk` / `GuoTelly-Mobile-v*.apk`：TV 版 / モバイル版 APK
+- `SHA256SUMS.txt`：ダウンロード整合性検証用の公開 SHA-256 チェックサム（秘密鍵は含まれません）
+- `update.json`：TV 設定の自動アップデート用公開メタデータ（バージョン・APK 名・サイズ・公開 SHA-256 のみ）
 
 ## 📄 ライセンス
-**GPL-3.0-only**（詳細は [LICENSE](LICENSE) および [NOTICE.md](NOTICE.md) を参照）。個人学習・研究目的の非公式クライアントです。
+
+**GPL-3.0-only** — [LICENSE](LICENSE) / [NOTICE.md](NOTICE.md) を参照してください。

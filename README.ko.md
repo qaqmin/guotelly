@@ -3,27 +3,33 @@
 </p>
 
 # <p align="center">GuoTelly · 果视</p>
-<p align="center"><strong>비공식 Hongguo 숏드라마 Android TV 클라이언트 | Pure Kotlin · Zero JNI · ~3 MB | Allwinner CedarC 녹색 화면 방지 | 상시 :8991 LAN 모바일 콘솔</strong></p>
-<p align="center">
-    <a href="https://github.com/qaqmin/guotelly/releases/latest">
-        <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
-    </a>
-    <a href="https://github.com/qaqmin/guotelly/blob/main/LICENSE">
-        <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-green.svg">
-    </a>
-    <img alt="API" src="https://img.shields.io/badge/API-24%2B-brightgreen">
-    <a href="https://codeberg.org/min09577/guotelly">
-        <img alt="Codeberg Mirror" src="https://img.shields.io/badge/Mirror-Codeberg-2185D0">
-    </a>
-</p>
+<p align="center"><strong>비공식 Hongguo 숏드라마 Android TV & Mobile Lite 클라이언트 | Pure Kotlin · Zero JNI · ~2.88 MB / ~2.51 MB | Obsidian Cinema & Coral-Gold | 양방향 클라우드 동기화 | 원클릭 OTA</strong></p>
 
 ---
 
 ## ✨ 주요 기능
-- **초경량 ~3.0 MB APK (Zero JNI)**：Kotlin + Android Native View + Media3 기반. 32비트(`armeabi-v7a`) TV 박스와 64비트 Android TV(Android 7.0+) 모두 네이티브 지원.
-- **Allwinner CedarC 디코더 보호**：Allwinner H616/H618 하드웨어 AVC 녹색 화면 이슈를 자동 감지해 `c2.android.avc.decoder` 소프트웨어 디코더를 우선 사용(`AUTO / SOFT / HARD` 전환 지원).
-- **상시 `:8991` LAN 모바일 콘솔**：같은 Wi-Fi의 스마트폰에서 `http://<TV-IP>:8991` 접속 후 드라마 검색, 원하는 회차 바로 재생 푸시, 배속/취침 타이머/디코더 제어 지원.
-- **메모리 스트리밍 CENC-MP4 복호화**：Media3 커스텀 `DataSource`로 저장 공간을 차지하지 않고 즉시 재생.
+
+- **TV 에디션 (`com.guotelly.tv`, ~2.88 MB) & Mobile Lite (`com.guotelly.mobile`, ~2.51 MB)** 단일 모노레포(`:core` 공유) 동시 업그레이드.
+- **Obsidian Cinema & Coral-Gold 디자인**: tvOS 듀얼 커브 스프링 포커스, iOS 터치 스프링, 쉬머 스켈레톤 로딩, `420ms` 포스터 동적 앰비언트 글로우.
+- **클라우드 계정 양방향 동기화**: QR / SMS / 쿠키 로그인 즉시 반영, 즐겨찾기 및 전체 페이지 시청 기록 동기화.
+- **Allwinner CedarC 녹색 화면 방지 & `:8991` LAN 콘솔**: TV 디코더 자동 보호 및 모바일 브라우저 원격 검색/재생 푸시 지원.
+- **모바일 저장공간 보호**: 동영상 디스크 캐시 `0 B`(인메모리 CENC-MP4 스트리밍 복호화), 커버 캐시 `24 MB` LRU 상한.
+
+## 🆕 최근 업데이트
+
+전체 변경 이력은 [CHANGELOG.md](CHANGELOG.md)를 참고하세요.
+
+- **v1.6.0 (2026-12-17)**: TV·모바일 통합 쉬머 스켈레톤, 모바일 홈 포스터 앰비언트 글로우, 모바일 플레이어 Obsidian-Coral 전면 개편(그라데이션 HUD·우측 상단 회차 캡슐·다크 글래스 회차 그리드).
+- **v1.5.0 (2026-12-17)**: TV 상세 페이지 동적 포스터 앰비언트 글로우, 플로팅 회차 전환 캡슐, 글래스 TV 검색, `update.json` 인앱 원클릭 OTA 지원.
+- **v1.4.0 (2026-12-17)**: Apple tvOS / iOS 유체 모션 물리, 포스터 크로스페이드, 슬라이드 HUD 및 회차 패널.
+- **v1.3.0 / v1.2.0 / v1.1.0**: TV 상세 Hero 카드 개편, 랭킹 메달, 전체 페이지 시청 기록 동기화 및 로그인 즉시 갱신, 상하 키 직접 회차 전환.
+
+## 📦 릴리스 파일 안내
+
+- `GuoTelly-TV-v*.apk` / `GuoTelly-Mobile-v*.apk`: TV / 모바일 설치 파일
+- `SHA256SUMS.txt`: 다운로드 무결성 확인용 공개 SHA-256 체크섬 (개인 키나 비밀번호 미포함)
+- `update.json`: TV 설정 내 원클릭 OTA 업데이트용 공개 매니페스트 (버전·파일명·크기·공개 SHA-256만 포함)
 
 ## 📄 라이선스
-**GPL-3.0-only** ([LICENSE](LICENSE) 및 [NOTICE.md](NOTICE.md) 참고). 개인 학습 및 연구 목적의 비공식 클라이언트입니다.
+
+**GPL-3.0-only** — 자세한 내용은 [LICENSE](LICENSE) 및 [NOTICE.md](NOTICE.md)를 참고하세요.
