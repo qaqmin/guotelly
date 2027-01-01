@@ -8,6 +8,9 @@
     <a href="https://github.com/qaqmin/guotelly/releases/latest">
         <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
     </a>
+    <a href="https://github.com/qaqmin/guotelly/actions/workflows/android-ci.yml">
+        <img alt="Android CI" src="https://github.com/qaqmin/guotelly/actions/workflows/android-ci.yml/badge.svg">
+    </a>
     <a href="https://github.com/qaqmin/guotelly/blob/main/LICENSE">
         <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-green.svg">
     </a>
@@ -135,6 +138,15 @@ git clone https://github.com/qaqmin/guotelly.git
 cd guotelly
 ./gradlew :core:test :app:assembleRelease :mobile:assembleRelease
 ```
+
+## 📺 `*Telly` 客厅大屏全家桶
+
+| 项目 | 平台 | 简介 |
+| :--- | :--- | :--- |
+| **[BTelly（B视机）](https://github.com/qaqmin/btelly)** | Android TV / 车机 | 第三方 Bilibili 大屏客户端 · 双内核 · 弹幕评论 · 空降助手 |
+| **[LiveTelly（视界频道）](https://github.com/qaqmin/livetelly)** | Android TV | 轻量级电视直播 + 视界影院点播 + 手机 `:8989` 遥控 |
+| **[DouTelly（抖视）](https://github.com/qaqmin/doutelly)** | Android TV | 原生大屏抖音客户端 · Media3 硬解 · 60fps 滚动弹幕 · 蓝光直播 |
+| **GuoTelly（果视）** *（当前仓库）* | Android TV & 手机 | 纯 Kotlin 零 JNI 红果短剧双端客户端 · 云同步 · `:8991` 遥控 |
 
 ## 📄 开源协议与致谢
 

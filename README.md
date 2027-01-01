@@ -8,6 +8,9 @@
     <a href="https://github.com/qaqmin/guotelly/releases/latest">
         <img alt="Latest Release" src="https://img.shields.io/github/v/release/qaqmin/guotelly?style=flat&color=blue">
     </a>
+    <a href="https://github.com/qaqmin/guotelly/actions/workflows/android-ci.yml">
+        <img alt="Android CI" src="https://github.com/qaqmin/guotelly/actions/workflows/android-ci.yml/badge.svg">
+    </a>
     <a href="https://github.com/qaqmin/guotelly/blob/main/LICENSE">
         <img alt="License" src="https://img.shields.io/badge/License-GPL%203.0-green.svg">
     </a>
@@ -135,6 +138,15 @@ git clone https://github.com/qaqmin/guotelly.git
 cd guotelly
 ./gradlew :core:test :app:assembleRelease :mobile:assembleRelease
 ```
+
+## 📺 `*Telly` Living-Room TV Family
+
+| Project | Platform | Description |
+| :--- | :--- | :--- |
+| **[BTelly (B视机)](https://github.com/qaqmin/btelly)** | Android TV / Car | Third-party Bilibili TV client with dual cores, danmaku & sponsor-skip |
+| **[LiveTelly (视界频道)](https://github.com/qaqmin/livetelly)** | Android TV | Lightweight TV live channels + CNTV/public-domain cinema VOD |
+| **[DouTelly (抖视)](https://github.com/qaqmin/doutelly)** | Android TV | Native Douyin big-screen client with Media3 & 60fps danmaku |
+| **GuoTelly (果视)** *(this repo)* | Android TV & Mobile | Zero-JNI Hongguo short-drama client with cloud sync & LAN console |
 
 ## 📄 License & Attribution
 
