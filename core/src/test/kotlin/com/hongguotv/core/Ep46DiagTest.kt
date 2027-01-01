@@ -13,6 +13,10 @@ import java.util.concurrent.TimeUnit
 class Ep46DiagTest {
     @org.junit.Test
     fun probe() {
+        org.junit.Assume.assumeTrue(
+            "Manual live probe (hits live CN API): set RUN_LIVE_TESTS=1 to run",
+            System.getenv("RUN_LIVE_TESTS") == "1"
+        )
         val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
         val transport = AppApiTransport(http)
         val source = MultiVideoModelStreamSource(transport, http)
