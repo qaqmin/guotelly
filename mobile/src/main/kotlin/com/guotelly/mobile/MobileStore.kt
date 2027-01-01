@@ -44,6 +44,30 @@ class MobileStore(context: Context) {
         get() = prefs.getFloat("playback_speed", 1.0f)
         set(v) { prefs.edit().putFloat("playback_speed", v).apply() }
 
+    var danmakuEnabled: Boolean
+        get() = prefs.getBoolean("danmaku_enabled", true)
+        set(v) { prefs.edit().putBoolean("danmaku_enabled", v).apply() }
+
+    var danmakuSizeIndex: Int
+        get() = prefs.getInt("danmaku_size_idx", 1).coerceIn(0, 2)
+        set(v) { prefs.edit().putInt("danmaku_size_idx", v.coerceIn(0, 2)).apply() }
+
+    var danmakuRowsIndex: Int
+        get() = prefs.getInt("danmaku_rows_idx", 1).coerceIn(0, 2)
+        set(v) { prefs.edit().putInt("danmaku_rows_idx", v.coerceIn(0, 2)).apply() }
+
+    var danmakuAlphaIndex: Int
+        get() = prefs.getInt("danmaku_alpha_idx", 1).coerceIn(0, 2)
+        set(v) { prefs.edit().putInt("danmaku_alpha_idx", v.coerceIn(0, 2)).apply() }
+
+    var tvCastHost: String
+        get() = prefs.getString("tv_cast_host", "") ?: ""
+        set(v) { prefs.edit().putString("tv_cast_host", v.trim()).apply() }
+
+    var welcomeShownVersion: String
+        get() = prefs.getString("welcome_shown_ver", "") ?: ""
+        set(v) { prefs.edit().putString("welcome_shown_ver", v).apply() }
+
     private val localFavorites = LinkedHashMap<String, MobileFavItem>()
     private val cloudFavorites = LinkedHashMap<String, MobileFavItem>()
     private val localHistory = LinkedHashMap<String, MobileWatchItem>()

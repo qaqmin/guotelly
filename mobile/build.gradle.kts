@@ -27,7 +27,7 @@ android {
         applicationId = "com.guotelly.mobile"
         minSdk = 24
         targetSdk = 34
-        val name = System.getenv("GUOTELLY_VERSION_NAME") ?: "1.9.0"
+        val name = System.getenv("GUOTELLY_VERSION_NAME") ?: "2.0.0"
         fun leadingInt(part: String?) = part?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0
         val parts = name.split(".")
         versionCode = leadingInt(parts.getOrNull(0)) * 10000 + leadingInt(parts.getOrNull(1)) * 100 + leadingInt(parts.getOrNull(2))
@@ -95,4 +95,5 @@ dependencies {
     implementation(project(":core")) { exclude(group = "org.json") }
     implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation("androidx.media3:media3-ui:1.8.0")
+    testImplementation("junit:junit:4.13.2")
 }

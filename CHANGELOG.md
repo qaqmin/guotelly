@@ -1,5 +1,19 @@
 # Changelog
 
+## [v2.0.0] - 2027-01-02
+
+### Universal Phone / Foldable / Android Tablet Edition: Dual-Pane Cinema Player, Danmaku & Episode Comments, PiP & TV Cast
+- **Responsive Android Tablet & Foldable UI (`TabletLayoutSpec.kt`, `MobileMainActivity.kt`)**:
+  - Unlocked orientation and enabled multi-window split-screen (`resizeableActivity="true"`) + seamless rotation without restarting playback.
+  - Auto-switches to a spacious Left Navigation Rail (`果视 Pad`) on tablets (`sw600dp+`) and wide landscape screens, dynamically scaling poster grids from 3 columns (phone) up to 7 columns (large tablet) and 2-column Shelf cards.
+- **Tablet Dual-Pane Cinema Player (`MobilePlayerActivity.kt`)**:
+  - Landscape tablets open an iPadOS-inspired dual-pane theater: left 9:16 ambient video viewport + right collapsible dark-glass sidebar with **「选集 | 弹幕/热评 | 简介」** tabs.
+  - Added family-friendly anti-misclick screen lock (`🔒`), Android Picture-in-Picture (`小窗`) with auto-next continuation, hardware keyboard shortcuts (`Space`, `↑/↓`, `←/→`, `D`, `L`, `S`), and one-tap **「📺 投电视」** casting to `GuoTelly TV (:8991)`.
+- **Mobile & Tablet Danmaku + Episode Comments (`MobileDanmakuOverlay.kt`)**:
+  - Connected `:core`'s full signed `DanmakuRepository` into the mobile/tablet player with a lightweight viewport-aware Canvas scrolling danmaku layer (size, rows, opacity customizable in-player and in Settings) plus clickable timestamped episode comments.
+- **Prominent Open-Source Branding & Anti-Resell Protection**:
+  - Added a permanent open-source badge on the tablet rail / home header, a top-of-page Coral-Gold repository card in 「我的」 (`github.com/qaqmin/guotelly`), and a one-time welcome card on first launch.
+
 ## [v1.9.0] - 2026-12-18
 
 ### Real-Device Pixel Audit Polish: Specular Button Hairlines, Active Episode Highlight & Symmetric 6×6 TV Settings

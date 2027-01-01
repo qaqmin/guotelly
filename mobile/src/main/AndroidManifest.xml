@@ -6,13 +6,15 @@
         android:icon="@mipmap/app_icon"
         android:theme="@style/MobileAppTheme"
         android:allowBackup="false"
+        android:resizeableActivity="true"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true">
         <activity
             android:name=".MobileMainActivity"
             android:exported="true"
-            android:screenOrientation="portrait"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenWidth|screenLayout|keyboardHidden"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -22,7 +24,8 @@
         <activity
             android:name=".MobilePlayerActivity"
             android:exported="false"
-            android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"/>
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenSize|smallestScreenWidth|screenLayout|keyboardHidden"/>
     </application>
 </manifest>

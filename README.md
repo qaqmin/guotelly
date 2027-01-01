@@ -28,7 +28,7 @@
 > Built as a synchronized **TV + Mobile Lite** monorepo (iPadOS ↔ iOS parity): ad-free short-drama bingeing, unified Obsidian-Coral visual craft, full cloud account sync, and zero bloatware.
 >
 > - 📺 **TV Edition (`com.guotelly.tv`, ~2.88 MB)**: Built for Android TV boxes & smart TVs (Android 7.0+, 32-bit `armeabi-v7a` & 64-bit), with Allwinner CedarC anti-green-screen guard and one-click in-app OTA.
-> - 📱 **Mobile Lite Edition (`com.guotelly.mobile`, ~2.51 MB)**: Built in the same monorepo sharing `:core`, `0 B` video disk cache, `24 MB` cover LRU cap, swipe-to-switch portrait player, installable side-by-side.
+> - 📱 **Mobile & Tablet Universal Edition (`com.guotelly.mobile`, ~2.6 MB)**: Built in the same monorepo sharing `:core`, adapts seamlessly across phones, foldables, and Android tablets (Left Navigation Rail, 3–7 column grids, landscape dual-pane cinema player with sidebar episodes/comments, Canvas danmaku, PiP, screen lock & one-tap TV cast), `0 B` video disk cache, `24 MB` cover LRU cap.
 > - 🔄 **Mirrors**: Primary on [GitHub (`qaqmin/guotelly`)](https://github.com/qaqmin/guotelly) · Mirror on [Codeberg (`min09577/guotelly`)](https://codeberg.org/min09577/guotelly)
 
 ---
@@ -62,6 +62,12 @@ This project is maintained in spare time, powered purely by passion. If GuoTelly
 ## 🆕 Recent Updates
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete history.
+
+### 🆕 v2.0.0 (2027-01-02) — Universal Android Tablet & Foldable Edition, Dual-Pane Cinema Player, Danmaku & Comments, PiP & TV Cast
+- **Android Tablet & Foldable Adaptive UI**: Single APK now adapts across phones, foldables, and Android tablets — Left Navigation Rail on wide screens, 3–7 column poster grids, 2-column Shelf, multi-window split-screen, and seamless rotation.
+- **Tablet Landscape Dual-Pane Cinema Player**: Left 9:16 ambient video pane + right collapsible dark-glass sidebar (**Episodes | Danmaku & Comments | Synopsis**), plus family-friendly screen lock (`🔒`), Picture-in-Picture (`小窗`) auto-next, hardware keyboard shortcuts, and one-tap **「📺 Cast to GuoTelly TV (:8991)」**.
+- **Mobile & Tablet Danmaku + Click-to-Seek Comments**: Powered by `:core`'s full signed `DanmakuRepository` with customizable size/rows/opacity and clickable timestamp comments.
+- **Prominent Open-Source Branding**: Clear `github.com/qaqmin/guotelly` repo cards on the tablet rail, top of 「我的」, and a one-time first-launch anti-resell welcome dialog.
 
 ### 🆕 v1.9.0 (2026-12-18) — Specular Button Hairlines, Active Episode Highlight & Symmetric 6×6 TV Settings
 - **TV Specular Hairlines & Active Episode Ring**: Added subtle specular hairlines to all unfocused TV buttons & Settings rows, plus a Coral-Gold border + bold highlight on the active episode tile.
